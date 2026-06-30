@@ -4,7 +4,7 @@
 export class AuthdogError extends Error {
   constructor(message: string) {
     super(message);
-    this.name = 'AuthdogError';
+    this.name = "AuthdogError";
   }
 }
 
@@ -14,7 +14,7 @@ export class AuthdogError extends Error {
 export class AuthenticationError extends AuthdogError {
   constructor(message: string) {
     super(message);
-    this.name = 'AuthenticationError';
+    this.name = "AuthenticationError";
   }
 }
 
@@ -24,6 +24,6 @@ export class AuthenticationError extends AuthdogError {
 export class APIError extends AuthdogError {
   constructor(message: string) {
     super(message);
-    this.name = 'APIError';
+    this.name = "APIError";
   }
 }

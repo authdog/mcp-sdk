@@ -61,6 +61,21 @@ describe('AuthdogVerifier', () => {
         },
       });
     });
+
+    it('should strip trailing slashes from baseUrl', () => {
+      new AuthdogVerifier({
+        baseUrl: 'https://api.authdog.com///',
+      });
+
+      expect(mockedAxios.create).toHaveBeenCalledWith(
+        expect.objectContaining({ baseURL: 'https://api.authdog.com' }),
+      );
+    });
+
+    it('should throw when baseUrl is missing or blank', () => {
+      expect(() => new AuthdogVerifier({ baseUrl: '' })).toThrow(TypeError);
+      expect(() => new AuthdogVerifier({ baseUrl: '   ' })).toThrow(TypeError);
+    });
   });
 
   describe('verifyToken', () => {
@@ -209,7 +224,64 @@ describe('AuthdogVerifier', () => {
       mockAxiosInstance.get.mockRejectedValue(networkError);
 
       await expect(verifier.verifyToken('test-token')).rejects.toThrow(APIError);
-      await expect(verifier.verifyToken('test-token')).rejects.toThrow('HTTP error undefined: Network Error');
+      await expect(verifier.verifyToken('test-token')).rejects.toThrow('Request failed: Network Error');
+    });
+
+    it('should throw APIError with timeout message on ECONNABORTED', async () => {
+      const timeoutError = {
+        isAxiosError: true,
+        code: 'ECONNABORTED',
+        message: 'timeout of 5000ms exceeded',
+        response: undefined,
+      };
+
+      mockedAxios.isAxiosError.mockReturnValue(true);
+      mockAxiosInstance.get.mockRejectedValue(timeoutError);
+
+      await expect(verifier.verifyToken('test-token')).rejects.toThrow(APIError);
+      await expect(verifier.verifyToken('test-token')).rejects.toThrow('Request timed out');
+    });
+
+    it('should serialize object error response bodies instead of [object Object]', async () => {
+      const axiosError = {
+        isAxiosError: true,
+        response: {
+          status: 500,
+          data: { error: 'Internal server error' },
+        },
+        message: 'Request failed with status code 500',
+      };
+
+      mockedAxios.isAxiosError.mockReturnValue(true);
+      mockAxiosInstance.get.mockRejectedValue(axiosError);
+
+      await expect(verifier.verifyToken('test-token')).rejects.toThrow(
+        'HTTP error 500: {"error":"Internal server error"}',
+      );
+    });
+
+    it('should reject empty access tokens without making a request', async () => {
+      await expect(verifier.verifyToken('')).rejects.toThrow(AuthenticationError);
+      await expect(verifier.verifyToken('   ')).rejects.toThrow(AuthenticationError);
+      expect(mockAxiosInstance.get).not.toHaveBeenCalled();
+    });
+
+    it('should throw APIError when the userinfo payload is missing a user', async () => {
+      mockAxiosInstance.get.mockResolvedValue({ data: {} });
+
+      await expect(verifier.verifyToken('test-token')).rejects.toThrow(APIError);
+    });
+
+    it('should treat a non-positive remainingSeconds as no expiry', async () => {
+      const response: UserInfoResponse = {
+        ...mockUserInfoResponse,
+        session: { remainingSeconds: 0 },
+      };
+      mockAxiosInstance.get.mockResolvedValue({ data: response });
+
+      const result = await verifier.verifyToken('test-access-token');
+
+      expect(result.expiresAt).toBeNull();
     });
 
     it('should throw APIError for non-axios errors', async () => {

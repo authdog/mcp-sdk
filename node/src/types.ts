@@ -85,5 +85,5 @@ export interface AuthInfo {
   /** Token/session expiry, or null if unknown */
   expiresAt: Date | null;
   /** The full user object from the userinfo response */
-  user: UserInfoResponse['user'];
+  user: UserInfoResponse["user"];
 }

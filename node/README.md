@@ -96,15 +96,19 @@ new AuthdogVerifier(config: AuthdogVerifierConfig)
 ```
 
 **Config Options:**
-- `baseUrl` (string): The base URL of the Authdog API
+- `baseUrl` (string): The base URL of the Authdog API. Required; trailing
+  slashes are stripped automatically. Throws `TypeError` if missing or blank.
 - `timeout` (number, optional): Request timeout in milliseconds (default: 10000)
 
 #### Methods
 
-##### `verifyToken(accessToken: string): Promise<AuthInfo>`
+##### `verifyToken(accessToken: string, signal?: AbortSignal): Promise<AuthInfo>`
 
 Verify a bearer token by calling `GET {baseUrl}/v1/userinfo` with an
-`Authorization: Bearer <accessToken>` header.
+`Authorization: Bearer <accessToken>` header. Pass an `AbortSignal` to cancel
+the in-flight request (e.g. when the incoming MCP request is itself
+cancelled). Throws `AuthenticationError` immediately, without making a
+request, if `accessToken` is empty or blank.
 
 **Returns:** `Promise<AuthInfo>`
 
