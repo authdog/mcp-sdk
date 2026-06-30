@@ -90,10 +90,10 @@ moon run :test            # Run tests for all SDKs
 
 | Task | Python | Node | Go | Rust | Java | C# | Kotlin | Swift | Dart |
 |------|--------|------|----|------|------|----|--------|-------|------|
-| `deps` | pip install | pnpm install | go mod download | -- | mvn dependency:resolve | dotnet restore | gradle deps | swift resolve | dart pub get |
+| `deps` | pip install | deno install | go mod download | -- | mvn dependency:resolve | dotnet restore | gradle deps | swift resolve | dart pub get |
 | `test` | pytest | vitest | go test | cargo test | mvn test | dotnet test | gradle test | swift test | dart test |
 | `lint` | flake8 | eslint | go vet | cargo clippy | checkstyle | dotnet format | ktlint | swiftlint | dart analyze |
-| `build` | python -m build | pnpm build | go build | cargo build | mvn compile | dotnet build | gradle build | swift build | pub publish --dry-run |
+| `build` | python -m build | tsc (via deno) | go build | cargo build | mvn compile | dotnet build | gradle build | swift build | pub publish --dry-run |
 
 ## Contributing
 

@@ -1,4 +1,6 @@
-language: 'javascript'
+language: 'typescript'
+toolchains:
+  default: ['system']
 
 fileGroups:
   sources:
@@ -9,19 +11,19 @@ fileGroups:
     - '**/*.spec.*'
   configs:
     - 'package.json'
-    - 'pnpm-lock.yaml'
+    - 'deno.lock'
     - 'tsconfig.json'
 
 tasks:
   deps:
-    command: 'pnpm install --frozen-lockfile'
+    command: 'deno install'
     inputs:
       - '@group(configs)'
     options:
       cache: false
 
   test:
-    command: 'pnpm run test:coverage'
+    command: 'deno run -A npm:vitest run --coverage'
     deps:
       - '~:deps'
     inputs:
@@ -32,7 +34,7 @@ tasks:
       - 'coverage/'
 
   lint:
-    command: 'pnpm run lint'
+    command: 'deno run -A npm:eslint "src/**/*.ts"'
     deps:
       - '~:deps'
     inputs:
@@ -40,7 +42,7 @@ tasks:
       - '@group(configs)'
 
   build:
-    command: 'pnpm run build'
+    command: 'deno run -A npm:typescript/tsc'
     deps:
       - '~:deps'
     inputs:

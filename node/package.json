@@ -15,7 +15,7 @@
     "lint": "eslint src/**/*.ts",
     "lint:fix": "eslint src/**/*.ts --fix",
     "format": "prettier --write src/**/*.ts",
-    "prepublishOnly": "pnpm run build"
+    "prepublishOnly": "tsc"
   },
   "keywords": [
     "authdog",

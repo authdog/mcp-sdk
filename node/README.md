@@ -6,7 +6,8 @@ Node.js SDK for verifying [Authdog](https://authdog.com) bearer tokens in
 ## Installation
 
 ```bash
-pnpm add @authdog/mcp-sdk
+deno add npm:@authdog/mcp-sdk
+# or, with another package manager: npm install @authdog/mcp-sdk
 ```
 
 ## Usage
@@ -131,28 +132,31 @@ interface AuthInfo {
 
 ## Development
 
+This SDK is developed with [Deno](https://deno.com/) as its toolchain — it
+runs the TypeScript dependencies (`vitest`, `typescript`, `eslint`) from npm
+without a separate package manager.
+
 ```bash
 # Install dependencies
-pnpm install
+deno install
 
-# Build the project
-pnpm run build
+# Build the project (tsc -> dist/)
+deno run -A npm:typescript/tsc
 
 # Run tests
-pnpm test
+deno run -A npm:vitest run
 
 # Run tests in watch mode
-pnpm run test:watch
+deno run -A npm:vitest
 
 # Lint code
-pnpm run lint
-
-# Fix linting issues
-pnpm run lint:fix
+deno run -A npm:eslint "src/**/*.ts"
 
 # Format code
-pnpm run format
+deno run -A npm:prettier --write "src/**/*.ts"
 ```
+
+Or via moon from the repository root: `moon run node:{test,lint,build}`.
 
 ## TypeScript Support
 

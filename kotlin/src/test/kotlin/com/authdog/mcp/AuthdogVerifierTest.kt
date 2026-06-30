@@ -91,9 +91,9 @@ class AuthdogVerifierTest {
     @Test
     fun `verifyToken maps null email when no emails present`() = runTest {
         val body = userInfoBody.replace(
-            """"emails": [
-                {"id": "email123", "value": "test@example.com", "type": "work"}
-            ]""".trimIndent(),
+            "\"emails\": [\n" +
+                "            {\"id\": \"email123\", \"value\": \"test@example.com\", \"type\": \"work\"}\n" +
+                "        ]",
             "\"emails\": []"
         )
 

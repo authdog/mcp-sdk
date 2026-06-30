@@ -108,7 +108,10 @@ Use descriptive branch names with prefixes:
 - Use TypeScript for type safety
 - Follow ESLint configuration
 - Use `vitest` for testing
-- Maintain compatibility with Node.js 16+
+- Use [Deno](https://deno.com/) as the toolchain: `deno install` for deps and
+  `deno run -A npm:<tool>` to run vitest / tsc / eslint (no separate package
+  manager)
+- Maintain compatibility with Node.js 16+ (the published package targets Node)
 - Export types and interfaces; the verifier should satisfy the MCP SDK's `TokenVerifier` interface
 
 ### Go SDK
@@ -188,7 +191,7 @@ Per-language test runners:
 
 ```bash
 cd python && python -m pytest
-cd node   && pnpm test
+cd node   && deno run -A npm:vitest run
 cd go     && go test ./...
 cd rust   && cargo test
 cd java   && mvn test

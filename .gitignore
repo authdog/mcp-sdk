@@ -1,2 +1,6 @@
 .moon/cache/
 .proto/
+
+# Python
+__pycache__/
+*.py[cod]

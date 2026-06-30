@@ -3,6 +3,7 @@
 from datetime import datetime, timezone
 
 import pytest
+import requests
 import responses
 
 from authdog_mcp.exceptions import AuthenticationError, APIError
@@ -135,7 +136,7 @@ class TestAuthdogVerifier:
         responses.add(
             responses.GET,
             USERINFO_URL,
-            body=Exception("Connection failed"),
+            body=requests.exceptions.ConnectionError("Connection failed"),
         )
 
         verifier = AuthdogVerifier(BASE_URL)
