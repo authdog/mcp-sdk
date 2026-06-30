@@ -1,0 +1,27 @@
+name: cpp MCP SDK Tests (planned)
+
+# This SDK lives under planned/cpp/ and is not yet part of the moon pipeline.
+# The workflow is dispatch-only until the SDK is promoted to a core language.
+
+on:
+  workflow_dispatch:
+  # push:
+  #   paths:
+  #     - 'planned/cpp/**'
+  #     - '.github/workflows/planned/cpp-test.yml'
+  # pull_request:
+  #   paths:
+  #     - 'planned/cpp/**'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: planned/cpp
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Placeholder
+        run: echo "TODO: implement cpp MCP SDK tests"

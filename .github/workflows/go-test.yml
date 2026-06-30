@@ -1,0 +1,44 @@
+name: Go MCP SDK Tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'go/**'
+      - '.github/workflows/go-test.yml'
+      - '.moon/workspace.yml'
+      - '.moon/toolchain.yml'
+      - '.prototools'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'go/**'
+      - '.github/workflows/go-test.yml'
+      - '.moon/workspace.yml'
+      - '.moon/toolchain.yml'
+      - '.prototools'
+
+jobs:
+  test:
+    name: Test Go MCP SDK
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+
+    - name: Setup Moon + Proto
+      uses: ./.github/actions/setup-moon
+
+    - name: Download dependencies
+      run: moon run go:deps
+
+    - name: Run vet
+      run: moon run go:lint
+
+    - name: Run tests
+      run: moon run go:test
+
+    - name: Build
+      run: moon run go:build

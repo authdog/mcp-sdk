@@ -1,0 +1,26 @@
+[package]
+name = "authdog-mcp"
+version = "0.1.0"
+edition = "2021"
+authors = ["Authdog <support@authdog.com>"]
+description = "Rust SDK for Authdog authentication in Model Context Protocol (MCP) servers"
+license = "MIT"
+repository = "https://github.com/authdog/mcp-sdk"
+homepage = "https://github.com/authdog/mcp-sdk"
+keywords = ["authdog", "authentication", "mcp", "model-context-protocol", "sdk"]
+categories = ["authentication", "web-programming::http-client"]
+
+[dependencies]
+reqwest = { version = "0.11", features = ["json"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = ">=1.0, <1.48", features = ["rt", "rt-multi-thread", "net", "time", "macros", "sync"] }
+chrono = { version = "0.4", features = ["clock"] }
+
+[dev-dependencies]
+tokio-test = "0.4"
+wiremock = "0.5.0"
+serde_json = "1.0"
+
+[features]
+default = []

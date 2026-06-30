@@ -1,0 +1,41 @@
+name: Kotlin MCP SDK Tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'kotlin/**'
+      - '.github/workflows/kotlin-test.yml'
+      - '.moon/workspace.yml'
+      - '.moon/toolchain.yml'
+      - '.prototools'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'kotlin/**'
+      - '.github/workflows/kotlin-test.yml'
+      - '.moon/workspace.yml'
+      - '.moon/toolchain.yml'
+      - '.prototools'
+
+jobs:
+  test:
+    name: Test Kotlin MCP SDK
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+
+    - name: Setup Moon + Proto
+      uses: ./.github/actions/setup-moon
+      with:
+        needs-java: 'true'
+        java-version: '17'
+
+    - name: Run tests
+      run: moon run kotlin:test
+
+    - name: Build
+      run: moon run kotlin:build

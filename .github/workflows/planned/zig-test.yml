@@ -1,0 +1,27 @@
+name: zig MCP SDK Tests (planned)
+
+# This SDK lives under planned/zig/ and is not yet part of the moon pipeline.
+# The workflow is dispatch-only until the SDK is promoted to a core language.
+
+on:
+  workflow_dispatch:
+  # push:
+  #   paths:
+  #     - 'planned/zig/**'
+  #     - '.github/workflows/planned/zig-test.yml'
+  # pull_request:
+  #   paths:
+  #     - 'planned/zig/**'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: planned/zig
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Placeholder
+        run: echo "TODO: implement zig MCP SDK tests"

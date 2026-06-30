@@ -1,0 +1,27 @@
+name: clojure MCP SDK Tests (planned)
+
+# This SDK lives under planned/clojure/ and is not yet part of the moon pipeline.
+# The workflow is dispatch-only until the SDK is promoted to a core language.
+
+on:
+  workflow_dispatch:
+  # push:
+  #   paths:
+  #     - 'planned/clojure/**'
+  #     - '.github/workflows/planned/clojure-test.yml'
+  # pull_request:
+  #   paths:
+  #     - 'planned/clojure/**'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: planned/clojure
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Placeholder
+        run: echo "TODO: implement clojure MCP SDK tests"

@@ -1,0 +1,50 @@
+language: 'dart'
+
+fileGroups:
+  sources:
+    - 'lib/**/*'
+  tests:
+    - 'test/**/*'
+  configs:
+    - 'pubspec.yaml'
+    - 'analysis_options.yaml'
+
+tasks:
+  deps:
+    command: 'dart pub get'
+    inputs:
+      - '@group(configs)'
+    options:
+      cache: false
+
+  test:
+    command: 'dart test'
+    deps:
+      - '~:deps'
+    inputs:
+      - '@group(sources)'
+      - '@group(tests)'
+      - '@group(configs)'
+
+  lint:
+    command: 'dart analyze --fatal-infos'
+    deps:
+      - '~:deps'
+    inputs:
+      - '@group(sources)'
+      - '@group(tests)'
+      - '@group(configs)'
+
+  format:
+    command: 'dart format --output=none --set-exit-if-changed .'
+    inputs:
+      - '@group(sources)'
+      - '@group(tests)'
+
+  build:
+    command: 'dart pub publish --dry-run'
+    deps:
+      - '~:deps'
+    inputs:
+      - '@group(sources)'
+      - '@group(configs)'

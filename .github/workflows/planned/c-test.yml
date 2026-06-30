@@ -1,0 +1,27 @@
+name: c MCP SDK Tests (planned)
+
+# This SDK lives under planned/c/ and is not yet part of the moon pipeline.
+# The workflow is dispatch-only until the SDK is promoted to a core language.
+
+on:
+  workflow_dispatch:
+  # push:
+  #   paths:
+  #     - 'planned/c/**'
+  #     - '.github/workflows/planned/c-test.yml'
+  # pull_request:
+  #   paths:
+  #     - 'planned/c/**'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: planned/c
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Placeholder
+        run: echo "TODO: implement c MCP SDK tests"
