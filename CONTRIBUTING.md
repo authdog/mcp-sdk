@@ -8,6 +8,7 @@ Thank you for your interest in contributing to the Authdog MCP SDK! This documen
 - [Getting Started](#getting-started)
 - [Development Setup](#development-setup)
 - [Architecture](#architecture)
+- [Specifications (Spec Kit)](#specifications-spec-kit)
 - [Contributing Guidelines](#contributing-guidelines)
 - [Language-Specific Guidelines](#language-specific-guidelines)
 - [Testing](#testing)
@@ -61,6 +62,19 @@ Every SDK implements the same small surface so behavior stays consistent across 
 
 A verified `AuthInfo` is what your MCP server attaches to the request context and authorizes tool/resource calls against. Keep the public API identical across languages; only idioms (naming case, async style) should differ.
 
+## Specifications (Spec Kit)
+
+Non-trivial changes start as a specification, not a pull request.
+
+- The repository rules are in [`.specify/memory/constitution.md`](./.specify/memory/constitution.md). Read them first; plans must pass its Constitution Check.
+- Specs live in `specs/NNN-<purpose>/` (`spec.md`, `plan.md`, `tasks.md`, `research.md`). See [`specs/README.md`](./specs/README.md) for the workflow and the `/speckit-*` skills.
+- A multi-wave program folder is named for what its waves accomplish, and its branch uses the same name (for example `001-production-grade-verification`).
+- A task is checked only when it is merged and green in CI. Tasks that need accounts or live environments are marked `[OWNER]` and are never assumed done.
+
+### The README is a contract
+
+The Authdog website copies the quick-start / usage block and the "Wiring into an MCP server" section of each language README verbatim into its MCP SDK page, and a test there diffs them against these files. If you change the heading or the code of either section, update the website samples in the same change window (`apps/marketing/components/mcp` in the `platform-next` repository). READMEs must only claim what ships: no registry availability or feature that the code and CI do not back.
+
 ## Contributing Guidelines
 
 ### General Guidelines
@@ -84,7 +98,7 @@ test: add unit tests for AuthInfo mapping
 
 ### Branch Naming
 
-Use descriptive branch names with prefixes:
+For work that belongs to a Spec Kit program, use the program folder name as the branch name (for example `001-production-grade-verification`). For everything else, use descriptive branch names with prefixes:
 
 - `feature/` - New features
 - `fix/` - Bug fixes

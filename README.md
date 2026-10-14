@@ -14,7 +14,7 @@ These SDKs let you protect an MCP server with Authdog: verify the bearer access 
 [![C#](https://github.com/authdog/mcp-sdk/actions/workflows/csharp-test.yml/badge.svg)](https://github.com/authdog/mcp-sdk/actions/workflows/csharp-test.yml)
 [![Kotlin](https://github.com/authdog/mcp-sdk/actions/workflows/kotlin-test.yml/badge.svg)](https://github.com/authdog/mcp-sdk/actions/workflows/kotlin-test.yml)
 [![Swift](https://github.com/authdog/mcp-sdk/actions/workflows/swift-test.yml/badge.svg)](https://github.com/authdog/mcp-sdk/actions/workflows/swift-test.yml)
-<!-- Dart: add a badge here once .github/workflows/dart-test.yml is created. -->
+Dart has no CI workflow yet; adding one is task T006 in [spec 001](./specs/001-production-grade-verification/tasks.md).
 
 ## Core SDKs
 
@@ -63,6 +63,17 @@ On success it returns an `AuthInfo` you attach to the request context; on `401` 
 - **Structured errors** -- distinguish authentication failures from upstream API errors
 - **Type Safety** -- full type support in TypeScript, Go, Rust, Java, C#, Kotlin, Swift, and Dart
 - **Async Support** -- modern async/await APIs where applicable
+
+## Roadmap
+
+Planned enhancements are specified in [`specs/`](./specs/) using
+[Spec Kit](https://github.com/github/spec-kit). The current program,
+[001-production-grade-verification](./specs/001-production-grade-verification/),
+covers local JWT verification with real scopes, scope and audience enforcement,
+shared conformance tests across all nine SDKs, resilience, official MCP SDK
+adapters, and registry publication. Today the SDKs verify by calling
+`GET /v1/userinfo` and report an empty scope list; they are installed from
+source, not from a package registry.
 
 ## Development
 
