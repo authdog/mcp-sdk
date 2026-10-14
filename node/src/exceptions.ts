@@ -27,3 +27,20 @@ export class APIError extends AuthdogError {
     this.name = "APIError";
   }
 }
+
+/**
+ * Raised when a verified token lacks scopes a caller requires (maps to HTTP 403).
+ */
+export class InsufficientScopeError extends AuthdogError {
+  /** Scopes that were required but not granted, in the order they were required. */
+  readonly missingScopes: string[];
+  /** Every scope that was required. */
+  readonly requiredScopes: string[];
+
+  constructor(missingScopes: string[], requiredScopes: string[]) {
+    super(`Insufficient scope: missing ${missingScopes.join(" ")}`);
+    this.name = "InsufficientScopeError";
+    this.missingScopes = missingScopes;
+    this.requiredScopes = requiredScopes;
+  }
+}

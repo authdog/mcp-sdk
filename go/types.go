@@ -15,15 +15,20 @@ type AuthInfo struct {
 	// Email is the user's primary email address (first User.Emails value), or
 	// the empty string if none is present.
 	Email string
-	// Scopes are the OAuth scopes granted to the token. The userinfo endpoint
-	// does not yet return scopes, so this is currently always empty.
+	// Scopes are the OAuth scopes granted to the token. They come from the
+	// "scope" (space separated string or array) or "scp" claim for locally
+	// verified and introspected tokens, and are empty for userinfo results.
 	Scopes []string
-	// ExpiresAt is the absolute time at which the session expires, derived from
-	// Session.RemainingSeconds. It is nil when the response carries no session
-	// expiry.
+	// ExpiresAt is the absolute time at which the token or session expires: the
+	// "exp" claim for locally verified and introspected tokens, derived from
+	// Session.RemainingSeconds for userinfo. It is nil when no expiry is known.
 	ExpiresAt *time.Time
-	// User is the full user record returned by the userinfo endpoint.
+	// User is the full user record returned by the userinfo endpoint. It is the
+	// zero value for locally verified or introspected tokens.
 	User User
+	// Claims are the verified token claims (JWT) or the introspection response.
+	// It is nil for userinfo results.
+	Claims map[string]any
 }
 
 // UserInfoResponse represents the response from the /v1/userinfo endpoint

@@ -34,7 +34,10 @@ assumption (constitution VII).
       `CONTRIBUTING.md`
 - [x] T005 [P] Point the root `README.md` at `specs/` and replace the Dart badge
       placeholder with an accurate note
-- [ ] T006 Add `.github/workflows/dart-test.yml` modeled on the other eight.
+- [ ] T006 Written, not yet verified: `.github/workflows/dart-test.yml` pins Dart
+      3.5.4 via `dart-lang/setup-dart` and runs deps, lint, test, publish dry
+      run. Tick only after a green CI run, then add the badge. Original text:
+      add `.github/workflows/dart-test.yml` modeled on the other eight.
       Dart is not pinned in `.prototools` and the SDK is not on every dev
       machine, so the workflow must install it explicitly and be verified by a
       real CI run, not locally. Add the badge to `README.md` only after the run
@@ -52,26 +55,29 @@ assumption (constitution VII).
 
 **Exit**: SC-002 for the current feature set.
 
-- [ ] T010 [US4] Write `contracts/auth-info.md`: fields, nullability, the
+- [x] T010 [US4] Write `contracts/auth-info.md`: fields, nullability, the
       authentication / insufficient-scope / API-or-transport error taxonomy
 - [ ] T011 [US4] Write `contracts/configuration.md`: option names and defaults
       per language idiom (issuer, resource, mode, algorithms, skew, timeout)
-- [ ] T012 [US4] Define the vector schema and add `conformance/` with a schema
+- [x] T012 [US4] Define the vector schema and add `conformance/` with a schema
       validator
-- [ ] T013 [P] [US4] Author vectors for current userinfo behavior: valid,
+- [x] T013 [P] [US4] Author vectors for current userinfo behavior: valid,
       HTTP 401, 5xx, malformed body, missing user, empty token, whitespace
       token, trailing-slash base URL
-- [ ] T014 [P] [US4] Vector loader and runner in `node/tests`
-- [ ] T015 [P] [US4] Vector loader and runner in `python/tests`
-- [ ] T016 [P] [US4] Vector loader and runner in `go`
-- [ ] T017 [P] [US4] Vector loader and runner in `rust/tests`
-- [ ] T018 [P] [US4] Vector loader and runner in `java/src/test`
-- [ ] T019 [P] [US4] Vector loader and runner in `csharp/Tests`
-- [ ] T020 [P] [US4] Vector loader and runner in `kotlin/src/test`
-- [ ] T021 [P] [US4] Vector loader and runner in `swift/Tests`
-- [ ] T022 [P] [US4] Vector loader and runner in `dart/test`
-- [ ] T023 [US4] Add `.github/workflows/conformance.yml`: validate vector
-      files, fail if any core SDK skips them, publish the parity matrix
+- [x] T014 [P] [US4] Vector loader and runner in `node/tests`
+- [x] T015 [P] [US4] Vector loader and runner in `python/tests`
+- [x] T016 [P] [US4] Vector loader and runner in `go`
+- [x] T017 [P] [US4] Vector loader and runner in `rust/tests`
+- [x] T018 [P] [US4] Vector loader and runner in `java/src/test`
+- [ ] T019 [P] [US4] Written, awaiting first CI run (no .NET SDK locally):
+      vector loader and runner in `csharp/Tests`
+- [x] T020 [P] [US4] Vector loader and runner in `kotlin/src/test`
+- [x] T021 [P] [US4] Vector loader and runner in `swift/Tests`
+- [ ] T022 [P] [US4] Written, awaiting first CI run (no Dart SDK locally):
+      vector loader and runner in `dart/test`
+- [ ] T023 [US4] `.github/workflows/conformance.yml` validates vector files
+      (written). Still open: fail if any core SDK skips the vectors, publish
+      the parity matrix
 - [ ] T024 [US4] Close the cancellation gap found in research.md (C# has no
       `CancellationToken`; Python, Rust, Java and Dart have no explicit
       mechanism) or record each as an explicit parity gap with a reason
@@ -85,23 +91,35 @@ hand.
 
 **Exit**: SC-001, SC-004 (populated scopes), SC-005 for the JWT path.
 
-- [ ] T030 [US1] Record JOSE/JWT library choices per language in plan.md
-      Complexity Tracking before adding any dependency
-- [ ] T031 [US1] Add vectors first: valid, wrong signature, wrong `iss`, wrong
+**Status**: implemented and verified locally in Node.js, Python, Go, Rust, Java,
+Kotlin and Swift (all vectors green, mutation-checked). Written but never run
+for C# and Dart (no toolchain locally): their boxes stay open until CI is
+green. See the parity matrix in `conformance/README.md`.
+
+- [x] T030 [US1] Record JOSE/JWT library choices per language in plan.md
+      Complexity Tracking before adding any dependency. Recorded for all
+      nine (C# and Dart choices are unverified until CI).
+- [x] T031 [US1] Add vectors first (23 in `conformance/jwt/`; the rotated-key
+      case needs a mutable JWKS and moves to Wave 5 with the cache work): valid, wrong signature, wrong `iss`, wrong
       `aud` (string and array), expired, not-yet-valid, within and outside
       skew, `alg: none`, HMAC, unknown `kid`, rotated key, scope as string and
       as array, opaque token
-- [ ] T032 [US1] Node.js: discovery, JWKS fetch, verification, mode switch,
+- [x] T032 [US1] Node.js: discovery, JWKS fetch, verification, mode switch,
       scopes, `expiresAt`; port behavior from
       `platform-next/packages/mcp-sdk/src/auth.ts`
-- [ ] T033 [P] [US1] Python
-- [ ] T034 [P] [US1] Go
-- [ ] T035 [P] [US1] Rust
-- [ ] T036 [P] [US1] Java
-- [ ] T037 [P] [US1] Kotlin
-- [ ] T038 [P] [US1] C#
-- [ ] T039 [P] [US1] Swift
-- [ ] T040 [P] [US1] Dart
+- [ ] T034a [OWNER] Release `keylab` 0.1.43 (adds `algorithms`, `clockTolerance`,
+      `currentDate`, `requiredClaims` to `verifyTokenWithPublicKey`; change is
+      uncommitted in `../keylab` with tests). Node.js here depends on
+      `^0.1.43`; until it is published `deno install` and the Node CI job fail.
+      bun 1.3.x mis-bundles keylab (1 KB stub); build with the pinned bun 1.2.11.
+- [x] T033 [P] [US1] Python
+- [x] T034 [P] [US1] Go
+- [x] T035 [P] [US1] Rust
+- [x] T036 [P] [US1] Java
+- [x] T037 [P] [US1] Kotlin
+- [ ] T038 [P] [US1] C# (written, unverified)
+- [x] T039 [P] [US1] Swift
+- [ ] T040 [P] [US1] Dart (written, unverified)
 - [ ] T041 [US1] Zero-network test with a warm key cache in every language
       (SC-001)
 - [ ] T042 [US1] Update the quick-start READMEs and the website samples in the
@@ -114,6 +132,11 @@ hand.
 ## Wave 3: Scopes, audience and challenges (US2, US3)
 
 **Exit**: SC-004 complete; US2 and the 401 half of US3 pass.
+
+**Status**: implemented and verified locally in Node.js, Python, Go, Rust, Java,
+Kotlin and Swift (all vectors green, mutation-checked). Written but never run
+for C# and Dart (no toolchain locally): their boxes stay open until CI is
+green. See the parity matrix in `conformance/README.md`.
 
 - [ ] T050 [US2] Scope guard raising an insufficient-scope error naming the
       missing scopes, in every language
@@ -131,6 +154,11 @@ hand.
 
 **Exit**: US3 complete.
 
+**Status**: implemented and verified locally in Node.js, Python, Go, Rust, Java,
+Kotlin and Swift (all vectors green, mutation-checked). Written but never run
+for C# and Dart (no toolchain locally): their boxes stay open until CI is
+green. See the parity matrix in `conformance/README.md`.
+
 - [ ] T060 [US3] RFC 9728 protected-resource metadata builder; omit
       `authorization_servers` when no issuer is configured (vector for the
       empty case)
@@ -145,6 +173,11 @@ hand.
 ## Wave 5: Resilience and performance (US5)
 
 **Exit**: SC-005 across both paths; US5 complete.
+
+**Status**: implemented and verified locally in Node.js, Python, Go, Rust, Java,
+Kotlin and Swift (all vectors green, mutation-checked). Written but never run
+for C# and Dart (no toolchain locally): their boxes stay open until CI is
+green. See the parity matrix in `conformance/README.md`.
 
 - [ ] T070 [US5] JWKS and discovery caches with TTL; collapse concurrent
       fetches; one rate-limited refresh on unknown `kid`
@@ -164,19 +197,19 @@ hand.
 
 **Exit**: FR-018 for every language that has an official interface.
 
-- [ ] T080 [US6] Pin the official MCP SDK version per language and record it
-- [ ] T081 [US6] Node.js: `TokenVerifier` adapter for `requireBearerAuth`
-- [ ] T082 [P] [US6] Python: `TokenVerifier` implementation
-- [ ] T083 [P] [US6] Go: HTTP middleware that attaches `AuthInfo` to the context
-- [ ] T084 [P] [US6] Rust adapter or middleware
-- [ ] T085 [P] [US6] Java adapter
-- [ ] T086 [P] [US6] Kotlin adapter
-- [ ] T087 [P] [US6] C# adapter
-- [ ] T088 [P] [US6] Swift adapter
-- [ ] T089 [P] [US6] Dart adapter
-- [ ] T090 [US6] Test each adapter with one authenticated and one
+- [x] T080 [US6] Pin the official MCP SDK version per language and record it
+- [x] T081 [US6] Node.js: `TokenVerifier` adapter for `requireBearerAuth`
+- [x] T082 [P] [US6] Python: `TokenVerifier` implementation
+- [x] T083 [P] [US6] Go: HTTP middleware that attaches `AuthInfo` to the context
+- [x] T084 [P] [US6] Rust adapter or middleware
+- [x] T085 [P] [US6] Java adapter
+- [x] T086 [P] [US6] Kotlin adapter
+- [ ] T087 [P] [US6] C# adapter (written, unverified)
+- [x] T088 [P] [US6] Swift adapter
+- [ ] T089 [P] [US6] Dart adapter (written, unverified)
+- [ ] T090 [US6] (done and passing for 7 of 9; C# and Dart unrun) Test each adapter with one authenticated and one
       unauthenticated tool call against the real interface
-- [ ] T091 Update the READMEs and the website wiring samples together
+- [x] T091 Update the READMEs and the website wiring samples together
 
 ---
 

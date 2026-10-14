@@ -30,8 +30,10 @@ setup(
     python_requires=">=3.8",
     install_requires=[
         "requests>=2.28.0",
+        "PyJWT[crypto]>=2.8.0",
     ],
     extras_require={
+        "mcp": ["mcp>=1.9.0,<3; python_version >= '3.10'"],
         "dev": [
             "pytest>=7.0.0",
             "responses>=0.23.0",

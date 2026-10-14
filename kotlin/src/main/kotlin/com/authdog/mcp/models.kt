@@ -7,8 +7,8 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 data class UserInfoResponse(
-    val meta: Meta,
-    val session: Session,
+    val meta: Meta = Meta(),
+    val session: Session = Session(),
     val user: User
 )
 
@@ -17,8 +17,8 @@ data class UserInfoResponse(
  */
 @Serializable
 data class Meta(
-    val code: Int,
-    val message: String
+    val code: Int = 0,
+    val message: String = ""
 )
 
 /**
@@ -26,7 +26,7 @@ data class Meta(
  */
 @Serializable
 data class Session(
-    val remainingSeconds: Int
+    val remainingSeconds: Int = 0
 )
 
 /**
@@ -35,27 +35,27 @@ data class Session(
 @Serializable
 data class User(
     val id: String,
-    val externalId: String,
-    val userName: String,
-    val displayName: String,
+    val externalId: String = "",
+    val userName: String = "",
+    val displayName: String = "",
     val nickName: String? = null,
     val profileUrl: String? = null,
     val title: String? = null,
     val userType: String? = null,
     val preferredLanguage: String? = null,
-    val locale: String,
+    val locale: String = "",
     val timezone: String? = null,
-    val active: Boolean,
-    val names: Names,
-    val photos: List<Photo>,
-    val phoneNumbers: List<kotlinx.serialization.json.JsonObject>,
-    val addresses: List<kotlinx.serialization.json.JsonObject>,
-    val emails: List<Email>,
-    val verifications: List<Verification>,
-    val provider: String,
-    val createdAt: String,
-    val updatedAt: String,
-    val environmentId: String
+    val active: Boolean = false,
+    val names: Names = Names(),
+    val photos: List<Photo> = emptyList(),
+    val phoneNumbers: List<kotlinx.serialization.json.JsonObject> = emptyList(),
+    val addresses: List<kotlinx.serialization.json.JsonObject> = emptyList(),
+    val emails: List<Email> = emptyList(),
+    val verifications: List<Verification> = emptyList(),
+    val provider: String = "",
+    val createdAt: String = "",
+    val updatedAt: String = "",
+    val environmentId: String = ""
 )
 
 /**
@@ -63,10 +63,10 @@ data class User(
  */
 @Serializable
 data class Names(
-    val id: String,
+    val id: String = "",
     val formatted: String? = null,
-    val familyName: String,
-    val givenName: String,
+    val familyName: String = "",
+    val givenName: String = "",
     val middleName: String? = null,
     val honorificPrefix: String? = null,
     val honorificSuffix: String? = null
@@ -77,9 +77,9 @@ data class Names(
  */
 @Serializable
 data class Photo(
-    val id: String,
-    val value: String,
-    val type: String
+    val id: String = "",
+    val value: String = "",
+    val type: String = ""
 )
 
 /**
@@ -87,8 +87,8 @@ data class Photo(
  */
 @Serializable
 data class Email(
-    val id: String,
-    val value: String,
+    val id: String = "",
+    val value: String = "",
     val type: String? = null
 )
 
@@ -97,11 +97,11 @@ data class Email(
  */
 @Serializable
 data class Verification(
-    val id: String,
-    val email: String,
-    val verified: Boolean,
-    val createdAt: String,
-    val updatedAt: String
+    val id: String = "",
+    val email: String = "",
+    val verified: Boolean = false,
+    val createdAt: String = "",
+    val updatedAt: String = ""
 )
 
 /**
@@ -109,5 +109,5 @@ data class Verification(
  */
 @Serializable
 data class ErrorResponse(
-    val error: String
+    val error: String = ""
 )

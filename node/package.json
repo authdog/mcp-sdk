@@ -36,15 +36,20 @@
   },
   "homepage": "https://github.com/authdog/mcp-sdk#readme",
   "dependencies": {
-    "axios": "^1.6.0"
+    "axios": "^1.6.0",
+    "keylab": "^0.1.43"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.1",
+    "@types/express": "4.17.21",
     "@types/node": "^20.0.0",
     "@typescript-eslint/eslint-plugin": "^6.0.0",
     "@typescript-eslint/parser": "^6.0.0",
     "@vitest/coverage-v8": "^3.2.4",
     "@vitest/ui": "^3.2.4",
     "eslint": "^8.0.0",
+    "express": "4.21.2",
+    "jose": "5.9.6",
     "prettier": "^3.0.0",
     "typescript": "^5.0.0",
     "vitest": "^3.2.4"
@@ -55,5 +60,30 @@
   "files": [
     "dist/**/*",
     "README.md"
-  ]
+  ],
+  "peerDependencies": {
+    "@modelcontextprotocol/sdk": ">=1.32.0 <2"
+  },
+  "peerDependenciesMeta": {
+    "@modelcontextprotocol/sdk": {
+      "optional": true
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./mcp": {
+      "types": "./dist/mcp.d.ts",
+      "import": "./dist/mcp.js"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "mcp": [
+        "dist/mcp.d.ts"
+      ]
+    }
+  }
 }

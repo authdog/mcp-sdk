@@ -5,7 +5,9 @@ import com.authdog.mcp.types.User;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Immutable authentication information resolved from a verified bearer token.
@@ -51,6 +53,11 @@ public final class AuthInfo {
     private final User user;
 
     /**
+     * The verified token claims (JWT or introspection); empty for userinfo.
+     */
+    private final Map<String, Object> claims;
+
+    /**
      * Create an immutable authentication result.
      * @param tokenParam The verified access token
      * @param subjectParam The subject (user) identifier
@@ -68,11 +75,44 @@ public final class AuthInfo {
         this.subject = subjectParam;
         this.username = usernameParam;
         this.email = emailParam;
-        this.scopes = scopesParam != null
-                ? Collections.unmodifiableList(new ArrayList<>(scopesParam))
-                : Collections.emptyList();
+        this.scopes = copyScopes(scopesParam);
         this.expiresAt = expiresAtParam;
         this.user = userParam;
+        this.claims = Collections.emptyMap();
+    }
+
+    /**
+     * Create an immutable authentication result for a locally verified or
+     * introspected token. {@link #getUser()} is {@code null}.
+     * @param tokenParam The verified access token
+     * @param subjectParam The subject (user) identifier
+     * @param usernameParam The username
+     * @param emailParam The primary email address, or {@code null}
+     * @param scopesParam The granted scopes
+     * @param expiresAtParam The token expiry instant, or {@code null}
+     * @param claimsParam The verified claims, or {@code null}
+     */
+    public AuthInfo(final String tokenParam, final String subjectParam,
+                    final String usernameParam, final String emailParam,
+                    final List<String> scopesParam,
+                    final Instant expiresAtParam,
+                    final Map<String, Object> claimsParam) {
+        this.token = tokenParam;
+        this.subject = subjectParam;
+        this.username = usernameParam;
+        this.email = emailParam;
+        this.scopes = copyScopes(scopesParam);
+        this.expiresAt = expiresAtParam;
+        this.user = null;
+        this.claims = claimsParam != null
+                ? Collections.unmodifiableMap(new LinkedHashMap<>(claimsParam))
+                : Collections.emptyMap();
+    }
+
+    private static List<String> copyScopes(final List<String> scopesParam) {
+        return scopesParam != null
+                ? Collections.unmodifiableList(new ArrayList<>(scopesParam))
+                : Collections.emptyList();
     }
 
     /**
@@ -125,9 +165,19 @@ public final class AuthInfo {
 
     /**
      * Get the full user record.
-     * @return The user record
+     * @return The user record, or {@code null} for locally verified or
+     *         introspected tokens
      */
     public User getUser() {
         return user;
+    }
+
+    /**
+     * Get the verified token claims.
+     * @return An unmodifiable map; empty when the token was resolved through
+     *         userinfo
+     */
+    public Map<String, Object> getClaims() {
+        return claims;
     }
 }

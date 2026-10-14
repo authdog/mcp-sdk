@@ -234,6 +234,25 @@ approval.
 **Tests**: examples run in CI; promotion checklist.
 **Exit**: SC-008; criteria published.
 
+### Wave 6 outcome: official SDKs and adapter shapes
+
+| Language | Official SDK (pinned) | Hook in the official SDK | Adapter | Real tool call tested |
+| --- | --- | --- | --- | --- |
+| Node.js | `@modelcontextprotocol/sdk` 1.32.1 (optional peer) | `OAuthTokenVerifier` for `requireBearerAuth` | `createMcpTokenVerifier` (`@authdog/mcp-sdk/mcp`) | yes |
+| Python | `mcp` 2.3.0 (optional extra) | `TokenVerifier` protocol | `AuthdogTokenVerifier` | yes |
+| Go | `go-sdk` v1.8.0 | `auth.RequireBearerToken` + `TokenVerifier` | nested module `go/mcpadapter` (needs go 1.25) | yes |
+| Rust | `rmcp` 3.5.1 | none (tower service) | `AuthdogLayer`, feature `mcp-adapter` | yes (raw HTTP client) |
+| Java | `io.modelcontextprotocol.sdk:mcp` 2.0.1 | none usable (sync header validator) | servlet `AuthdogMcpFilter`, module `java/adapter` (Java 17) | yes |
+| Kotlin | `kotlin-sdk-server` 0.15.0, Ktor 3.5.1 | none | Ktor plugin/provider, standalone build `kotlin/adapter` (Kotlin 2.4) | yes (stateless variant) |
+| Swift | `swift-sdk` 0.12.1 | sync validator only | `AuthdogBearerAuthenticator` + `AuthdogMCPOfficialSDK` target | yes |
+| C# | `ModelContextProtocol.AspNetCore` 0.3.0-preview.4 | ASP.NET Core authentication | `AddAuthdogBearer` handler, project `Authdog.Mcp.Sdk.AspNetCore` | **unrun** |
+| Dart | `dart_mcp` (official, about 65% sure; community: `mcp_dart`) | none | `shelf` middleware `lib/shelf.dart` | **unrun** |
+
+Not matchable from the contract: the Go SDK sends no `error=` parameter and has
+no insufficient-scope type (use `Options.Scopes`); Node, Python and Go can only
+answer 500 for an API error (no 503 in those SDKs' middleware); Python cannot
+turn an insufficient-scope error into a 403 from the verifier.
+
 ## Cross-repo coordination
 
 | Change here | Needed in `platform-next` |
@@ -262,4 +281,11 @@ JWT library was chosen and why the standard library was not enough.*
 
 | Violation or addition | Why needed | Simpler alternative rejected because |
 | --- | --- | --- |
-| (none yet) | | |
+| Node.js: `keylab` (Authdog's own JWT library) | Signature and claim verification, JWK handling, and the same library the platform's `packages/mcp-sdk` uses. Needed keylab 0.1.43, which adds `algorithms`, `clockTolerance`, `currentDate` and `requiredClaims` to `verifyTokenWithPublicKey` (keylab's key fetching and cache are not used: they lack clock injection, stale-on-error and kid cooldown, so the SDK owns a small JWKS store). `jose` stays a dev dependency, test signing only | Using `jose` directly was the first implementation; the maintainer prefers `keylab` for TypeScript. Hand-written verification would be security code to maintain |
+| Python: `PyJWT[crypto]` >= 2.8 | Widely used; RS256, ES256, EdDSA via `cryptography`; SDK checks allowlist and claims against the injected clock | Hand-written JWS needs RSA/EC primitives anyway |
+| Go: `golang-jwt/jwt/v5` 5.3.1 | JWS verification, `WithValidMethods` allowlist, leeway and injectable clock; JWKS parsed with the stdlib | Stdlib has no JWS; hand-rolling is riskier |
+| Rust: `jsonwebtoken` 9 (+ `base64`, `sha2`) | RS256, ES256, EdDSA; keys built from JWK components; SDK does claim checks itself | `ring` directly would mean writing JWS handling |
+| Java and Kotlin: `nimbus-jose-jwt` 9.37.3 | JWK parsing, RSA/ECDSA verifiers, invalid-curve and critical-header protections; EdDSA via the JDK's Ed25519 (Java 15+) | JDK has no JWS/JWK API |
+| Swift: `swift-crypto` 3 to 5 (`_CryptoExtras`) | Only way to verify RSA PKCS#1 v1.5 on Linux; also P-256 and Ed25519; compact JWS parsed in the SDK | No maintained JOSE package covering all three platforms; no stdlib RSA |
+| C#: BCL `System.Security.Cryptography` only | RSA PKCS1/PSS and ECDSA are in the BCL; no new dependency; allowlist and clock in one place. EdDSA unsupported (rejected cleanly). Unverified: never compiled | `Microsoft.IdentityModel` adds a large dependency tree for what the BCL covers |
+| Dart: `pointycastle` 3.9 and `cryptography` 2.7 | RS/ES in pointycastle, Ed25519 in cryptography; compact JWS parsed in the SDK. Unverified: never compiled | `jose` package would be less code but its API was not known well enough to write blind |

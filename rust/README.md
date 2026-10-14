@@ -28,6 +28,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let verifier = AuthdogVerifier::new(VerifierConfig {
         base_url: "https://api.authdog.com".to_string(),
         timeout: Duration::from_secs(10), // defaults to 10s via VerifierConfig::default()
+        ..VerifierConfig::default()
     });
 
     match verifier.verify_token("incoming-access-token").await {
@@ -60,41 +61,82 @@ let verifier = AuthdogVerifier::new(VerifierConfig::default());
 
 ## Wiring into an MCP server
 
-An MCP server that speaks HTTP receives the caller's bearer token in the
-`Authorization` header. Verify it on each request and use the returned
-`AuthInfo` to authorize the call:
+The official Rust MCP SDK, [`rmcp`](https://github.com/modelcontextprotocol/rust-sdk),
+serves streamable HTTP as a `tower::Service` and defines no bearer-token hook.
+The adapter is therefore a small `tower::Layer`, `AuthdogLayer`, that verifies
+the `Authorization: Bearer` token before `rmcp` sees the request and attaches an
+`AuthIdentity` (token, subject, client id, scopes, expiry, username, email) to
+the request extensions, where a tool handler reads it from
+`http::request::Parts`. It is behind the `mcp-adapter` Cargo feature (off by
+default; it pulls in `rmcp` 3.5, `axum` and `tower`):
+`authdog-mcp = { version = "0.1", features = ["mcp-adapter"] }`.
 
 ```rust
-use authdog_mcp::{AuthdogError, AuthInfo, AuthdogVerifier, VerifierConfig};
+use authdog_mcp::mcp::AuthdogLayer;
+use authdog_mcp::{AuthdogVerifier, VerifierConfig};
+use rmcp::transport::streamable_http_server::{
+    session::local::LocalSessionManager, StreamableHttpServerConfig, StreamableHttpService,
+};
+use std::sync::Arc;
 
-/// Pull the bearer token out of the `Authorization` header and verify it.
-/// Call this at the start of your MCP request handler (or in middleware).
-async fn authenticate(
-    verifier: &AuthdogVerifier,
-    authorization_header: Option<&str>,
-) -> Result<AuthInfo, AuthdogError> {
-    let token = authorization_header
-        .and_then(|h| h.strip_prefix("Bearer "))
-        .ok_or_else(|| AuthdogError::new("missing bearer token".to_string()))?;
+let verifier = Arc::new(AuthdogVerifier::new(VerifierConfig::default()));
 
-    // On success, `auth.subject` / `auth.scopes` identify the caller; on a 401
-    // the verifier returns an authentication error you can map to an MCP
-    // "unauthorized" response.
-    verifier.verify_token(token).await
-}
+// `MyServer` is your rmcp `ServerHandler`.
+let mcp: StreamableHttpService<MyServer, LocalSessionManager> = StreamableHttpService::new(
+    || Ok(MyServer),
+    Default::default(),
+    StreamableHttpServerConfig::default(),
+);
+
+let auth = AuthdogLayer::new(verifier)
+    .required_scopes(["tools:call"])
+    .resource_metadata_url("https://mcp.example.com/.well-known/oauth-protected-resource");
+
+let app = axum::Router::new().nest_service("/mcp", mcp).layer(auth);
+// In a tool handler: `Extension<http::request::Parts>`, then
+// `parts.extensions.get::<authdog_mcp::mcp::AuthIdentity>()`.
 ```
 
-Construct the `AuthdogVerifier` once (it holds a pooled HTTP client) and share
-it across requests, e.g. behind `Arc`.
+Errors become HTTP answers before `rmcp` runs: a missing or malformed header is
+401 `Bearer`; a rejected token is 401 `error="invalid_token"`; a missing
+required scope is 403 `error="insufficient_scope"` with `scope`; an API error
+(verification could not complete) is 503 with no challenge. `resource_metadata`
+is added to the challenges when configured, and the token never appears in a
+response. Construct the `AuthdogVerifier` once (it holds a pooled HTTP client)
+and share it across requests.
 
 ## API Reference
 
 ### `VerifierConfig`
 
-| Field      | Type       | Description                                      |
-| ---------- | ---------- | ------------------------------------------------ |
-| `base_url` | `String`   | Base URL of the Authdog API.                     |
-| `timeout`  | `Duration` | Request timeout (default: 10 seconds).           |
+Build it with struct-update syntax (`..VerifierConfig::default()`); the struct
+gained fields in this release.
+
+| Field                | Type                      | Default                    | Description |
+| -------------------- | ------------------------- | -------------------------- | ----------- |
+| `base_url`           | `String`                  | `https://api.authdog.com`  | Base URL of the Authdog API. |
+| `timeout`            | `Duration`                | 10 s                       | Per request. |
+| `mode`               | `VerifierMode`            | `Auto`                     | `Userinfo`, `Jwt` or `Auto`. |
+| `issuer`             | `Option<String>`          | none                       | Expected `iss`; enables local verification. |
+| `audience`           | `Option<String>`          | none                       | Expected `aud`; unchecked when unset. |
+| `jwks_uri`           | `Option<String>`          | discovered                 | Skips OIDC discovery when set. |
+| `algorithms`         | `Vec<String>`             | RS256, ES256, EdDSA        | `none` and HMAC are never accepted, even if listed. |
+| `clock_skew`         | `Duration`                | 60 s                       | Tolerance for `exp` and `nbf`. |
+| `now`                | `Option<Clock>`           | system clock               | Injectable clock (also for caches and `expires_at`). |
+| `max_retries`        | `u32`                     | 0                          | Retries for timeout, 502, 503, 504 only. |
+| `retry_base_delay`   | `Duration`                | 100 ms                     | Doubles per attempt with jitter. |
+| `jwks_cache_ttl`     | `Duration`                | 300 s                      | A failed refresh keeps cached keys (max 24 h). |
+| `jwks_cooldown`      | `Duration`                | 30 s                       | Minimum gap between JWKS fetches caused by stale cache or unknown `kid`. |
+| `userinfo_cache_ttl` | `Duration`                | zero (off)                 | Caches successes only, never past token expiry, at most 1000 entries. |
+| `introspection`      | `Option<IntrospectionConfig>` | none                   | Opt-in RFC 7662 for opaque tokens (`endpoint`, `client_id`, `client_secret`). |
+
+`AuthdogVerifier::new` panics on an invalid configuration; use
+`AuthdogVerifier::try_new` to get an `InvalidArgumentError` instead (mode `Jwt`
+without `issuer`, or no asymmetric algorithm).
+
+Verification order: empty token is rejected; with `issuer` set, a JWT-shaped
+token is verified locally (a failure is final, never retried against
+userinfo); then introspection (opaque tokens); then userinfo.
 
 ### `AuthdogVerifier`
 
@@ -119,23 +161,45 @@ pub struct AuthInfo {
     pub subject: String,                        // user.id
     pub username: String,                       // user.userName
     pub email: Option<String>,                  // first user.emails[].value
-    pub scopes: Vec<String>,                    // empty (not exposed by userinfo yet)
-    pub expires_at: Option<DateTime<Utc>>,      // now + session.remainingSeconds
-    pub user: User,                             // full raw user object
+    pub scopes: Vec<String>,                    // `scope`/`scp` claim; empty on the userinfo path
+    pub expires_at: Option<DateTime<Utc>>,      // token `exp`, or now + session.remainingSeconds
+    pub user: Option<User>,                     // raw user object; None for JWT/introspection
+    pub claims: Option<serde_json::Map<String, serde_json::Value>>, // JWT claims / introspection body
 }
 ```
+
+### Helpers
+
+- `require_scopes(&granted, &required)` (also `AuthInfo::require_scopes`):
+  returns an insufficient-scope error listing missing scopes in required order,
+  deduplicated; exact, case-sensitive.
+- `build_challenge(kind, &scopes, resource_metadata_url)` returns a `Challenge`
+  (`status`, `header`) for `ChallengeKind::{MissingToken, InvalidToken,
+  InsufficientScope}`; `"missing_token".parse::<ChallengeKind>()` etc. fail
+  with `InvalidArgumentError` for unknown kinds.
+- `challenge_for_error(&err, resource_metadata_url)` maps an `AuthdogError` to
+  401 `invalid_token`, 403 `insufficient_scope`, or 503 with no challenge.
+- `build_protected_resource_metadata(resource, &servers, &scopes, name)`
+  builds the RFC 9728 document (serializes in contract key order).
 
 ## Error Handling
 
 - `AuthenticationError` -- authentication failed (HTTP 401).
 - `APIError` -- the request failed for any other reason.
 - `AuthdogError` -- base error type; both of the above convert into it via
-  `From`, and `verify_token` returns it.
+  `From`, and `verify_token` returns it. Call `kind()` (`ErrorKind::Authentication`
+  or `ErrorKind::Api`) or `is_authentication()` to tell a rejected token from a
+  transport or upstream failure.
+- `InsufficientScopeError` -- the token lacks required scopes (HTTP 403). It
+  converts into `AuthdogError` with `ErrorKind::InsufficientScope`; read
+  `missing_scopes()` and `required_scopes()`.
+- `InvalidArgumentError` -- a caller-supplied argument or configuration is invalid.
 
 ## Dependencies
 
 - `reqwest` -- HTTP client
 - `serde` / `serde_json` -- serialization/deserialization
+- `jsonwebtoken` -- JWS signature verification (RS256/ES256/EdDSA); `sha2`, `base64` -- cache keys and encodings
 - `tokio` -- async runtime
 - `chrono` -- timestamps for `AuthInfo::expires_at`
 

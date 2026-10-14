@@ -69,7 +69,8 @@ void main() {
       expect(info.username, 'jdoe');
       expect(info.email, 'jane@example.com');
       expect(info.scopes, isEmpty);
-      expect(info.user['provider'], 'google-oauth20');
+      expect(info.user!['provider'], 'google-oauth20');
+      expect(info.claims, isNull);
 
       // remainingSeconds maps to roughly an hour from now (UTC).
       expect(info.expiresAt, isNotNull);
@@ -83,6 +84,38 @@ void main() {
       expect(captured.url, userinfoUri);
       expect(captured.headers['Authorization'], 'Bearer test-token');
       expect(captured.headers['User-Agent'], userAgent);
+    });
+
+    test('rejects mode jwt without an issuer at construction', () {
+      expect(
+        () => AuthdogVerifier(baseUrl: baseUrl, mode: VerifierMode.jwt),
+        throwsArgumentError,
+      );
+    });
+
+    test('rejects an algorithm list without an asymmetric algorithm', () {
+      expect(
+        () => AuthdogVerifier(
+          baseUrl: baseUrl,
+          issuer: 'https://issuer.example.test',
+          algorithms: const ['HS256', 'none'],
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('an empty token is rejected without a request', () async {
+      var calls = 0;
+      final verifier = verifierWith((_) async {
+        calls++;
+        return http.Response('', 200);
+      });
+
+      await expectLater(
+        verifier.verifyToken('   '),
+        throwsA(isA<AuthenticationException>()),
+      );
+      expect(calls, 0);
     });
 
     test('maps a missing email to null', () async {

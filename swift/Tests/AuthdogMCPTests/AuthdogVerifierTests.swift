@@ -109,7 +109,7 @@ final class AuthdogVerifierTests: XCTestCase {
         XCTAssertEqual(info.username, "johndoe")
         XCTAssertEqual(info.email, "john@example.com")
         XCTAssertEqual(info.scopes, [])
-        XCTAssertEqual(info.user.id, "user_123")
+        XCTAssertEqual(info.user?.id, "user_123")
 
         let expiresAt = try XCTUnwrap(info.expiresAt)
         // expiresAt should be ~ now + 3600s.

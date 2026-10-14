@@ -90,6 +90,7 @@ async fn test_verify_token_success_maps_to_auth_info() {
     let verifier = AuthdogVerifier::new(VerifierConfig {
         base_url: mock_server.uri(),
         timeout: Duration::from_secs(10),
+        ..VerifierConfig::default()
     });
 
     let result = verifier.verify_token("valid-token").await;
@@ -102,8 +103,8 @@ async fn test_verify_token_success_maps_to_auth_info() {
     assert_eq!(auth_info.email, Some("test@example.com".to_string()));
     assert!(auth_info.scopes.is_empty());
     assert!(auth_info.expires_at.is_some());
-    assert_eq!(auth_info.user.id, "user123");
-    assert_eq!(auth_info.user.display_name, "Test User");
+    assert_eq!(auth_info.user.as_ref().unwrap().id, "user123");
+    assert_eq!(auth_info.user.as_ref().unwrap().display_name, "Test User");
 }
 
 #[tokio::test]
@@ -119,6 +120,7 @@ async fn test_verify_token_trims_trailing_slash() {
     let verifier = AuthdogVerifier::new(VerifierConfig {
         base_url: format!("{}/", mock_server.uri()),
         timeout: Duration::from_secs(10),
+        ..VerifierConfig::default()
     });
 
     let result = verifier.verify_token("valid-token").await;
@@ -138,6 +140,7 @@ async fn test_verify_token_unauthorized_is_authentication_error() {
     let verifier = AuthdogVerifier::new(VerifierConfig {
         base_url: mock_server.uri(),
         timeout: Duration::from_secs(10),
+        ..VerifierConfig::default()
     });
 
     let result = verifier.verify_token("invalid-token").await;
@@ -159,6 +162,7 @@ async fn test_verify_token_server_error_is_api_error() {
     let verifier = AuthdogVerifier::new(VerifierConfig {
         base_url: mock_server.uri(),
         timeout: Duration::from_secs(10),
+        ..VerifierConfig::default()
     });
 
     let result = verifier.verify_token("token").await;
@@ -180,6 +184,7 @@ async fn test_verify_token_invalid_json_is_api_error() {
     let verifier = AuthdogVerifier::new(VerifierConfig {
         base_url: mock_server.uri(),
         timeout: Duration::from_secs(10),
+        ..VerifierConfig::default()
     });
 
     let result = verifier.verify_token("token").await;
@@ -204,6 +209,7 @@ async fn test_verify_token_no_emails_yields_none() {
     let verifier = AuthdogVerifier::new(VerifierConfig {
         base_url: mock_server.uri(),
         timeout: Duration::from_secs(10),
+        ..VerifierConfig::default()
     });
 
     let auth_info = verifier.verify_token("token").await.unwrap();

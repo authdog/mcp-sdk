@@ -14,3 +14,14 @@ class AuthenticationError(AuthdogError):
 class APIError(AuthdogError):
     """Raised when API requests fail."""
     pass
+
+
+class InsufficientScopeError(AuthdogError):
+    """Raised when a verified token lacks scopes a caller requires (HTTP 403)."""
+
+    def __init__(self, missing_scopes, required_scopes):
+        super().__init__("Insufficient scope: missing " + " ".join(missing_scopes))
+        #: Scopes required but not granted, in the order they were required.
+        self.missing_scopes = list(missing_scopes)
+        #: Every scope that was required (deduplicated).
+        self.required_scopes = list(required_scopes)

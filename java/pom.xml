@@ -34,6 +34,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <okhttp.version>4.12.0</okhttp.version>
         <jackson.version>2.16.1</jackson.version>
+        <nimbus.version>9.37.3</nimbus.version>
         <junit.version>5.10.1</junit.version>
         <mockito.version>5.8.0</mockito.version>
         <checkstyle.version>3.6.0</checkstyle.version>
@@ -54,6 +55,18 @@
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
             <version>${jackson.version}</version>
+        </dependency>
+
+        <!--
+          JOSE: JWS parsing, JWK parsing and the RSA/ECDSA verifiers
+          (including its invalid-curve and critical-header guards).
+          EdDSA is verified with the JDK (Java 15+), so the optional Tink
+          dependency Nimbus needs for Ed25519 is not pulled in.
+        -->
+        <dependency>
+            <groupId>com.nimbusds</groupId>
+            <artifactId>nimbus-jose-jwt</artifactId>
+            <version>${nimbus.version}</version>
         </dependency>
 
         <!-- Test Dependencies -->

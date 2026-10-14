@@ -1,0 +1,3084 @@
+{
+  "suite": "jwt",
+  "description": "Local JWT verification (JWKS). Time is pinned with config.nowEpoch. Keys are test-only.",
+  "vectors": [
+    {
+      "id": "jwt-valid-rs256",
+      "description": "RS256 token verifies and maps claims",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.Mhy9Q8_He4oj84zkhpmBf1q7B_OZHBY88ROXbSH8_K5DJ6xKC8o66uWU_aMl6-pF6eSlY3j55VR5Xba75jhuzEafvZT--iqoqmqyb-cXuMzN68DvJl6aJiGydeSP3xuAX_tkFzhuNNoYuyA6bRqbsJQDxrGjsR1To7No1EAqkn2SC2ZpjNdoNw9IT0GmgcqkuuyYuBl5Bni_auLx850Jys3G8kO2RqR3k2KMyiJK0Wj8GXlkhMM_c6nYqjfjr8Uksw_ld3dtLHU4fg_tVb8ZYULB1FkjAAsO38GBVjujrgSkXAMpd1VwKBWRNB_Bk62BKwZFy1JM2nEfDdgtatfojg",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "ok",
+        "authInfo": {
+          "subject": "user-1",
+          "username": "jdoe",
+          "email": "jane@example.com",
+          "scopes": [
+            "read",
+            "write"
+          ],
+          "hasExpiresAt": true,
+          "expiresAtEpoch": 1767229200
+        }
+      }
+    },
+    {
+      "id": "jwt-valid-es256",
+      "description": "ES256 token verifies",
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.nUeYoFbc3Jat-g81f-NDA_FinQreTHYNE0ojW82sFrZg4QxNmupJJgx5XRHRSmJzOahA4ibKKX1GiAUCKp2DxQ",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "ok",
+        "authInfo": {
+          "subject": "user-1",
+          "username": "jdoe",
+          "email": "jane@example.com",
+          "scopes": [
+            "read",
+            "write"
+          ],
+          "hasExpiresAt": true,
+          "expiresAtEpoch": 1767229200
+        }
+      }
+    },
+    {
+      "id": "jwt-scope-array",
+      "description": "scope as an array of strings",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6WyJyZWFkIiwid3JpdGUiXSwicHJlZmVycmVkX3VzZXJuYW1lIjoiamRvZSIsImVtYWlsIjoiamFuZUBleGFtcGxlLmNvbSJ9.RVuibW-5y0265lVW9UY7bEn1iwoRfL2Ri1pw5aaza228Kny-A_D8w6EUtzrM4dCegYQQ52E6zJcKAQihAIMw112DJP5PL9LeaG57v06D24HfRJgji61DZdgU_k15R_9Pa5-Z5I3ZzXUviJKMYqUzP5mdYfXy3jbtylK4P7rG1Z3lHvUWpZ_33Si_RXCMoxrvtokN4Ff5i1EQzGDw0NGrcKEktsVHkTPI50LHLNrYVvURJ70NJxCLezSA-FPRP1EiITCTA9nPvoRw3KZqdQ9CYphjllH7ANe7TKHkSOungHrDCf0E0GL6yZLE8oV-GF8aX5sVXd0bjfNOY9oAz-xROQ",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "ok",
+        "authInfo": {
+          "subject": "user-1",
+          "username": "jdoe",
+          "email": "jane@example.com",
+          "scopes": [
+            "read",
+            "write"
+          ],
+          "hasExpiresAt": true,
+          "expiresAtEpoch": 1767229200
+        }
+      }
+    },
+    {
+      "id": "jwt-scp-claim",
+      "description": "scp claim is accepted when scope is absent",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIiwic2NwIjpbInJlYWQiLCJ3cml0ZSJdfQ.BgHhq1I6WjP1cPFeZKyMPasu61q4IxUlGq4LiZkZjv7nHN7tQcc0cPPJZWLXb9cIFbnctJr5q01cOayOKMSxsIbG3fc3bV2NShFkn7uTdEx4kDa9DaJCNSuYkEFIRRNGakbh2IY_yW0sQsVdCReuLw1hawOqeNYWsFXP5ZnOlBVtBtf50nPXN0aZYouP9V9WrRMOYnlmj2TNU2tnrU1XnrPpXwoI3-BlwsohAN8xgTYXkkRCeuTgSyY3XeiXMdG3Yu76Ai2_BoorCrazD8giYJfvvPYRgItNqpKFe8lKQbKJB9GLL9hldIXvUScYvVDuGNqEbiSiitWycmMVkCQKHQ",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "ok",
+        "authInfo": {
+          "subject": "user-1",
+          "username": "jdoe",
+          "email": "jane@example.com",
+          "scopes": [
+            "read",
+            "write"
+          ],
+          "hasExpiresAt": true,
+          "expiresAtEpoch": 1767229200
+        }
+      }
+    },
+    {
+      "id": "jwt-no-scope",
+      "description": "token without scope yields empty scopes",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.AQ4oJhkDGL2lo8evFINbdCC2ySxnO8aL2DFf92aXGadKAjl8eDEKzwYSkrJrYCJ1NNT90Wiusj9iqfx5lYc98cmVaNrvG4vC53Cgb-XzFsdhpjTPdeLubB8NjjNfb3P4LwdHFxIs3n3MYeOOmxPjPDGWxwDBjW0JQVhycmxeUwgho-C_91hY4ArRSTrcuTV5PrkL0WvrKteQvmeS5IyXHnfxTcI_eNF1uGYUAX_X-2UuiHjJZTSIKvurnFeSbCI22bEj04F5IqG1Pt6nvadkeTyrcHhkH3Bxsdscv7Ae2dc4aKQXkVjLy9XIHJi8LSyjQJLBZZP15KJXK1GUtANIDw",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "ok",
+        "authInfo": {
+          "subject": "user-1",
+          "username": "jdoe",
+          "email": "jane@example.com",
+          "scopes": [],
+          "hasExpiresAt": true,
+          "expiresAtEpoch": 1767229200
+        }
+      }
+    },
+    {
+      "id": "jwt-audience-array",
+      "description": "aud as an array containing the resource",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6WyJvdGhlciIsImh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCJdLCJzdWIiOiJ1c2VyLTEiLCJpYXQiOjE3NjcyMjU1NDAsImV4cCI6MTc2NzIyOTIwMCwic2NvcGUiOiJyZWFkIHdyaXRlIiwicHJlZmVycmVkX3VzZXJuYW1lIjoiamRvZSIsImVtYWlsIjoiamFuZUBleGFtcGxlLmNvbSJ9.Qww5TO5LdA0zBzZVVWKfJpH59JSmwZ6dKGxma6P09oFJPFMY_IiXlfA88EpE8aVyQoITbtU9eobAopqiYAtbtikzF_81ujC-hHrP-H1iu14NE9HIHXAtqKWg4dUq_J26Yq521RSr7zs713UnMy5wcW32PzxKpB7pA5Zzm29GCP9nct-2rKmJRo4sFvBYHWDZtGHR9zjo7iR-7z0JLUszTnGVPpGuFBJmO5zlH5AoIYdm4O0OjAuWy06LWhGEa1BUw8d7g_nL-7W1lq4O7exUlsb7d1rOC8r6nIgTiU6uqQ2JO6wjvZxlC7tOduab9GB-_iwMOe9RPFoYRpofDzQBdw",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "ok",
+        "authInfo": {
+          "subject": "user-1",
+          "username": "jdoe",
+          "email": "jane@example.com",
+          "scopes": [
+            "read",
+            "write"
+          ],
+          "hasExpiresAt": true,
+          "expiresAtEpoch": 1767229200
+        }
+      }
+    },
+    {
+      "id": "jwt-audience-not-configured",
+      "description": "audience is not checked when not configured",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6InNvbWVvbmUtZWxzZSIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.biGV-S4aOas8HeQNbZs_wpXWr0lLlNMvTBkcqquqsGXpNB74r6TvGVD6INdOYxHzIf0LTyXfLxtkv_-2ilHJ5juPTneegCgLgvWY4mpQoDxk_kAiFjqyP8zgIsuP8tuP5mi2mjSdz7pLoyUZ56WzIfhnOs6TaAi6CUPTye8xmzbKQDjKCp4ZAHM_nG7ozKlPW7tRMFPKtQybFU231oHpq2SAefkYVHydb_-eTeemTAT-Y1osGgoZJkaUkVXYeTSmFLs8uU_90c-fbD0oc_a9RYeuNlhJeCflVTwQUF6Qh76RUtdbm1-nbJaH6d47yhkFkLzxTHcWdLWpfrpTv0J_gA",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "ok",
+        "authInfo": {
+          "subject": "user-1",
+          "username": "jdoe",
+          "email": "jane@example.com",
+          "scopes": [
+            "read",
+            "write"
+          ],
+          "hasExpiresAt": true,
+          "expiresAtEpoch": 1767229200
+        }
+      }
+    },
+    {
+      "id": "jwt-expired",
+      "description": "expired token is rejected",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjIyMDAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.dQ-LP5TQLaYaGT8-rzXyAKVUV8BeTV2HNyeawlUWcv-9KzoQ80W0_33P1IM9d-aw871AgFCPQ_Ia0F9GuIUZdHWf_GI7W25Yl5uKyJvnEX52EDDWIOptwHX3tnZVpXx_VWE8A4jyzGHMUjBrH5FMTedPVIwRX_F13DnC1C8Pa1vTNniClSfMuwIRHbQyN15XPbmlomR5Mout-y-0Ns2yrdID9yui2bJRk9OOETDoQOO14eZH43qm5Vj-x8s1iULnf78hGNLtyB3f2xXZEK_CGfHr2Esms6jpa206EKJdwncLsTj8keIBXo01_dJ6HNSMOZpBCJxUxiLpywnuIxL9Bg",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "authentication_error"
+      }
+    },
+    {
+      "id": "jwt-expired-within-skew",
+      "description": "expired 30s ago is accepted with 60s skew",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI1NTcwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.NBVbSyG8c3sLkXVXONSHFzKwGw4lHn1j0idJrTpxV-UFVvUPORnc4IJzjkMFRh1kylBptIIkn6urKHhp07pE93BrCHAotUI6bicQTgxDTD2l5vLDYBaSM0IaglVdIdtQ6QqF4P55WApoK2R8dgUQq0Sa04NjNqPJBXRTfH1X66lmklDl1eF2aQZzSz-SgcZp-vmRB87GV5VWr5YAyQlDub2m0z44NdkJhZGQCEZME6Ff194w0RTkt2QeYq9Badx6bNY7eE-7G7fjfJow-tX-l43wfcUW26mkLpYzyEUQwVB09gI9E8bQPTF8BUFwFaf42Sai6T_accv0CfnXScyQzg",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "clockSkewSeconds": 60
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "ok",
+        "authInfo": {
+          "subject": "user-1",
+          "username": "jdoe",
+          "email": "jane@example.com",
+          "scopes": [
+            "read",
+            "write"
+          ],
+          "hasExpiresAt": true,
+          "expiresAtEpoch": 1767225570
+        }
+      }
+    },
+    {
+      "id": "jwt-expired-outside-skew",
+      "description": "expired 120s ago is rejected with 60s skew",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI1NDgwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.h31e2GE7kWqbD8UwU-CoUlAMawKuq5lsSsep2B1BGkclVPAPNKtOySDF0WEbx-Icc0q3MACyRflKt1LSvHKawswjlxdjL7N4i2AdAE_4J9JmrCmXqf2voOZ1B8wdbRthcFwNeihA_89kAX0j7Z8gw2Z6jR7_O4_OYuRrRAvlayg2hQZCGoX9xCzAAbigAHNjBTajeJHY4Y5OKyp8gbZ8inLMSKIwgyHGacpZeItN7thkLCM1eKDsUbRgQJBv5oTo8crLXy0_L9j17HVDKaDoSG-Od7pKFkV7shkyM5YheRLjuV6vQ6Lu5J-1WS_RUfqx-5nhImczrLx9gOeUOHQG2Q",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "clockSkewSeconds": 60
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "authentication_error"
+      }
+    },
+    {
+      "id": "jwt-not-yet-valid",
+      "description": "nbf in the future is rejected",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIiwibmJmIjoxNzY3MjI5MjAwfQ.EZ4KU4w0-GblOftQ-fonz2_68PgkXrkLixUfnLUvdUhCw2pvWBgel1ljj4jpWCZ1HGcT5CHcieGgyy3AGrBr_CdX7TDQ3nDSAgMU-VE5uaUJeozKPCr5mY9jjdW6gFUbK0jAkqQfh86bu-_Ea2iUzlUzdWXaYGEi3LOt-jcdtji3u1GdXZXPRu3aMG0G79afu4JmSI3rnJ9YYoodMP0QZty1r1fum300y05jHGoQXJlv3R3eaoc5QlpIReBYHq9OOAlGfk82MgWPo-IE8xxbwkJLCNuaMCZol4as0r0OUeTJLpbgv_XsvYYr2YUalR9_TRcCKMSBdQOOv7OP2sewbQ",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "authentication_error"
+      }
+    },
+    {
+      "id": "jwt-wrong-issuer",
+      "description": "iss mismatch is rejected",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2V2aWwuZXhhbXBsZS50ZXN0IiwiYXVkIjoiaHR0cHM6Ly9tY3AuZXhhbXBsZS50ZXN0Iiwic3ViIjoidXNlci0xIiwiaWF0IjoxNzY3MjI1NTQwLCJleHAiOjE3NjcyMjkyMDAsInNjb3BlIjoicmVhZCB3cml0ZSIsInByZWZlcnJlZF91c2VybmFtZSI6Impkb2UiLCJlbWFpbCI6ImphbmVAZXhhbXBsZS5jb20ifQ.KYpMNLSRuP1vlYHyFwcdJGNszH789odmWMOlbKaWgqoIPd03XKK4LsSc0dWxIHuuAhJTlukGkFuy89nT4VuFrNUB3I9iJKAkNH97R41YBrcjHVPlLPiowcYMZw6rJTdMOzFgJdLaCdOtZZ6NNbPbGbGA4e41jfhJ6PzTk9O92dWhS9NTUxFp_svRLfag2Y6ldNaU-CiJJuUJymUn1KzSaF-yCbOPg3DhVG7FM6V3OkZ2Po_AA3g_2r0Sg6gEvysPrYbzJDC6sDKcMiDEbTBLokeHermzN1GPBm1XdBaYBeJNfjTwyeda3TJ9IYGD8qmr_GEWlKKXPxEkHVF-W1P_3w",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "authentication_error"
+      }
+    },
+    {
+      "id": "jwt-wrong-audience",
+      "description": "aud mismatch is rejected",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vb3RoZXIuZXhhbXBsZS50ZXN0Iiwic3ViIjoidXNlci0xIiwiaWF0IjoxNzY3MjI1NTQwLCJleHAiOjE3NjcyMjkyMDAsInNjb3BlIjoicmVhZCB3cml0ZSIsInByZWZlcnJlZF91c2VybmFtZSI6Impkb2UiLCJlbWFpbCI6ImphbmVAZXhhbXBsZS5jb20ifQ.KFq-PQVZp6b3z-HMjdt4NS5WiP1fgCgBfS80Kebuwbxu_rigWQy_PMWUYNsP1Ga30sAZs6dCt6AK1UDOeAjmn64jyMnXhAilEMvKJukXsquCWUVvt1drmlm9Yup5KM6lZlRYC7xNITOtfVC_6-DV5h0vuF0XKEXzRByimxgk3dd-THqX3SZjGpJESnqfCqekNUqwqc0x0ypK3E3lVE1o07rt2DPskTsAwI74kdBYHokGIgcbitVnB46N5UdqCk-IfKf2I8hGoa0u2MDRHfhuFjYVPacXAWACF_f3fyvh5mgmGIdF0LhCuSp4Shf6ks7kMlZlan77JTCYiqat5X785Q",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "authentication_error"
+      }
+    },
+    {
+      "id": "jwt-missing-subject",
+      "description": "token without sub is rejected",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.WEcXG8Z2qjIjCZUxisTrTJg0Jb-PuakvX59oX6TCWuIdIRBsWD1r4YBn6RbcbJAO7D1prI6O96VFQAAdtmhqWfKl1BoObz-VdOxFidmgZHds9jfXoM1EPlvRPeiJOYsQs7jpBAoGNGVRCnRVBJiPVR95oGqSLsYxE3o_CX0jzxok_OfO63LM0wZ_hoGSC9fvfse80yaYd_IKxq8jLNbIcxD8Ud4mToEYOPGU8BWRCgGzoIBbnyBhS0V97qYx9vgJV0CL4EHwGT822W7cnZE7r4WXF2trkYrrGu1z1XLAmSdVx1gh1ZPvXEekGpFi8fJwxS0ghPNJYOZFWrNsgigx_Q",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "authentication_error"
+      }
+    },
+    {
+      "id": "jwt-bad-signature",
+      "description": "valid structure signed by an unlisted key under a listed kid",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.NLc5u8xvtGcPNKaOIbVENB2EDQFhOpY2hOw5nCdyzZ-wrnpb29dneyqbVORh41JVVX6TES0KIFJ0CKH_UnuFxOAcc7oc1HebeZlbDVFUCimI4LiJmTfLwvj6ZqE2fsD3gR1ugFmGAg9PJcXVilTTD3e9_0Yi9rj-eWNr4zGYTEHRcqLD78g7bJVRjGAqA6Eb3MIdkWnyC5ZiC1sKce6TsGrrk6dOqTbuSa1Jj-7Ygg77tiINF_S1oYPIUq-4ljMSxXdY-pbfPW1RJUULqD-ZgRXsLlEPId90eiBY4n8lCEh_daRK8CHAMM3py1PgXfQsrS6BaHlF8hHOJAq8F76n4g",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "authentication_error"
+      }
+    },
+    {
+      "id": "jwt-unknown-kid",
+      "description": "kid not present in the JWKS is rejected",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS11bmtub3duIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.D5mi8Mld4YkY0evGMEEZpRE816zuDYXusaEs7SvU4huDR0t2lLR2u25faI58f5fEm5m5nK0MntLMFg5S5TpS0IxAxbFyHBDlUwWW4TiO0g7DGswXmGMLhACfwmySeGUKhnPrAjkwsoN3gTDSsJ7JtrUspPTewYrb4hFzEOtEiyDXpPGIPrOV4L1pgtd8uXwccVvlAdM0CcURv9drXFeGrRiB9W-7uw3nSQrPwRFKTR3qjb7agV6DVRyRgsBJ38YIMEO4ta-kTTGwL8clgsORUIXsL6do5V7Wqq4zqEJHcfciO6519wrM_LeWzU44EShAyp1bVWUTgd315GrI1w6Sig",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "authentication_error"
+      }
+    },
+    {
+      "id": "jwt-alg-none",
+      "description": "alg none is rejected",
+      "token": "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImV4cCI6MTc2NzIyOTIwMCwic2NvcGUiOiJyZWFkIn0.",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "authentication_error"
+      }
+    },
+    {
+      "id": "jwt-hs256-confusion",
+      "description": "HMAC token keyed with public key material is rejected",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYS0xIn0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImV4cCI6MTc2NzIyOTIwMH0.9OYk0u3-z38L-afXZNLE1Xa-GqzvyAEcikVKdJ9JJ5c",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "authentication_error"
+      }
+    },
+    {
+      "id": "jwt-jwks-unreachable",
+      "description": "JWKS endpoint failure with a cold cache fails closed as an API error",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.Mhy9Q8_He4oj84zkhpmBf1q7B_OZHBY88ROXbSH8_K5DJ6xKC8o66uWU_aMl6-pF6eSlY3j55VR5Xba75jhuzEafvZT--iqoqmqyb-cXuMzN68DvJl6aJiGydeSP3xuAX_tkFzhuNNoYuyA6bRqbsJQDxrGjsR1To7No1EAqkn2SC2ZpjNdoNw9IT0GmgcqkuuyYuBl5Bni_auLx850Jys3G8kO2RqR3k2KMyiJK0Wj8GXlkhMM_c6nYqjfjr8Uksw_ld3dtLHU4fg_tVb8ZYULB1FkjAAsO38GBVjujrgSkXAMpd1VwKBWRNB_Bk62BKwZFy1JM2nEfDdgtatfojg",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 500,
+            "rawBody": "upstream failure"
+          }
+        }
+      },
+      "expect": {
+        "outcome": "api_error"
+      }
+    },
+    {
+      "id": "jwt-mode-jwt-opaque-token",
+      "description": "mode jwt rejects an opaque token",
+      "token": "fake-opaque-token",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "authentication_error"
+      }
+    },
+    {
+      "id": "auto-opaque-falls-back-to-userinfo",
+      "description": "mode auto sends an opaque token through userinfo",
+      "token": "fake-opaque-token",
+      "config": {
+        "mode": "auto",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          },
+          "/v1/userinfo": {
+            "status": 200,
+            "body": {
+              "meta": {
+                "code": 200,
+                "message": "Success"
+              },
+              "session": {
+                "remainingSeconds": 3600
+              },
+              "user": {
+                "id": "user-9",
+                "userName": "opaque-user",
+                "emails": [
+                  {
+                    "value": "o@example.com",
+                    "type": null
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "ok",
+        "authInfo": {
+          "subject": "user-9",
+          "username": "opaque-user",
+          "email": "o@example.com",
+          "scopes": [],
+          "hasExpiresAt": true
+        }
+      }
+    },
+    {
+      "id": "auto-jwt-uses-local-verification",
+      "description": "mode auto verifies a JWT locally and never calls userinfo",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.Mhy9Q8_He4oj84zkhpmBf1q7B_OZHBY88ROXbSH8_K5DJ6xKC8o66uWU_aMl6-pF6eSlY3j55VR5Xba75jhuzEafvZT--iqoqmqyb-cXuMzN68DvJl6aJiGydeSP3xuAX_tkFzhuNNoYuyA6bRqbsJQDxrGjsR1To7No1EAqkn2SC2ZpjNdoNw9IT0GmgcqkuuyYuBl5Bni_auLx850Jys3G8kO2RqR3k2KMyiJK0Wj8GXlkhMM_c6nYqjfjr8Uksw_ld3dtLHU4fg_tVb8ZYULB1FkjAAsO38GBVjujrgSkXAMpd1VwKBWRNB_Bk62BKwZFy1JM2nEfDdgtatfojg",
+      "config": {
+        "mode": "auto",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "ok",
+        "authInfo": {
+          "subject": "user-1",
+          "username": "jdoe",
+          "email": "jane@example.com",
+          "scopes": [
+            "read",
+            "write"
+          ],
+          "hasExpiresAt": true,
+          "expiresAtEpoch": 1767229200
+        },
+        "requestsTo": {
+          "/v1/userinfo": 0
+        }
+      }
+    },
+    {
+      "id": "auto-invalid-jwt-does-not-fall-back",
+      "description": "mode auto does not retry a rejected JWT against userinfo",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjIyMDAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.dQ-LP5TQLaYaGT8-rzXyAKVUV8BeTV2HNyeawlUWcv-9KzoQ80W0_33P1IM9d-aw871AgFCPQ_Ia0F9GuIUZdHWf_GI7W25Yl5uKyJvnEX52EDDWIOptwHX3tnZVpXx_VWE8A4jyzGHMUjBrH5FMTedPVIwRX_F13DnC1C8Pa1vTNniClSfMuwIRHbQyN15XPbmlomR5Mout-y-0Ns2yrdID9yui2bJRk9OOETDoQOO14eZH43qm5Vj-x8s1iULnf78hGNLtyB3f2xXZEK_CGfHr2Esms6jpa206EKJdwncLsTj8keIBXo01_dJ6HNSMOZpBCJxUxiLpywnuIxL9Bg",
+      "config": {
+        "mode": "auto",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          },
+          "/v1/userinfo": {
+            "status": 200,
+            "body": {
+              "meta": {
+                "code": 200,
+                "message": "Success"
+              },
+              "session": {
+                "remainingSeconds": 3600
+              },
+              "user": {
+                "id": "user-9",
+                "userName": "opaque-user",
+                "emails": [
+                  {
+                    "value": "o@example.com",
+                    "type": null
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "authentication_error",
+        "requestsTo": {
+          "/v1/userinfo": 0
+        }
+      }
+    },
+    {
+      "id": "introspection-active",
+      "description": "active introspection result maps to AuthInfo and skips userinfo",
+      "token": "fake-opaque-token",
+      "config": {
+        "mode": "auto",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "introspection": {
+          "endpoint": "{{base}}/introspect",
+          "clientId": "client-1",
+          "clientSecret": "fake-secret"
+        }
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          },
+          "/introspect": {
+            "requireMethod": "POST",
+            "requireAuthorization": "Basic Y2xpZW50LTE6ZmFrZS1zZWNyZXQ=",
+            "requireBody": "token=fake-opaque-token&token_type_hint=access_token",
+            "status": 200,
+            "body": {
+              "active": true,
+              "sub": "user-7",
+              "scope": "read write",
+              "exp": 1767229200,
+              "username": "intro-user",
+              "email": "i@example.com",
+              "aud": "https://mcp.example.test",
+              "iss": "https://auth.example.test/oidc/env1",
+              "client_id": "c1"
+            }
+          },
+          "/v1/userinfo": {
+            "status": 200,
+            "body": {
+              "meta": {
+                "code": 200,
+                "message": "Success"
+              },
+              "session": {
+                "remainingSeconds": 3600
+              },
+              "user": {
+                "id": "user-9",
+                "userName": "opaque-user",
+                "emails": [
+                  {
+                    "value": "o@example.com",
+                    "type": null
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "ok",
+        "authInfo": {
+          "subject": "user-7",
+          "username": "intro-user",
+          "email": "i@example.com",
+          "scopes": [
+            "read",
+            "write"
+          ],
+          "hasExpiresAt": true,
+          "expiresAtEpoch": 1767229200
+        },
+        "requestsTo": {
+          "/introspect": 1,
+          "/v1/userinfo": 0
+        }
+      }
+    },
+    {
+      "id": "introspection-inactive",
+      "description": "active false is an authentication error",
+      "token": "fake-opaque-token",
+      "config": {
+        "mode": "auto",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "introspection": {
+          "endpoint": "{{base}}/introspect",
+          "clientId": "client-1",
+          "clientSecret": "fake-secret"
+        }
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          },
+          "/introspect": {
+            "requireMethod": "POST",
+            "requireAuthorization": "Basic Y2xpZW50LTE6ZmFrZS1zZWNyZXQ=",
+            "requireBody": "token=fake-opaque-token&token_type_hint=access_token",
+            "status": 200,
+            "body": {
+              "active": false
+            }
+          },
+          "/v1/userinfo": {
+            "status": 200,
+            "body": {
+              "meta": {
+                "code": 200,
+                "message": "Success"
+              },
+              "session": {
+                "remainingSeconds": 3600
+              },
+              "user": {
+                "id": "user-9",
+                "userName": "opaque-user",
+                "emails": [
+                  {
+                    "value": "o@example.com",
+                    "type": null
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "authentication_error",
+        "requestsTo": {
+          "/introspect": 1,
+          "/v1/userinfo": 0
+        }
+      }
+    },
+    {
+      "id": "introspection-wrong-audience",
+      "description": "active but for another audience is rejected",
+      "token": "fake-opaque-token",
+      "config": {
+        "mode": "auto",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "introspection": {
+          "endpoint": "{{base}}/introspect",
+          "clientId": "client-1",
+          "clientSecret": "fake-secret"
+        }
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          },
+          "/introspect": {
+            "requireMethod": "POST",
+            "requireAuthorization": "Basic Y2xpZW50LTE6ZmFrZS1zZWNyZXQ=",
+            "requireBody": "token=fake-opaque-token&token_type_hint=access_token",
+            "status": 200,
+            "body": {
+              "active": true,
+              "sub": "user-7",
+              "scope": "read write",
+              "exp": 1767229200,
+              "username": "intro-user",
+              "email": "i@example.com",
+              "aud": "https://other.example.test",
+              "iss": "https://auth.example.test/oidc/env1",
+              "client_id": "c1"
+            }
+          },
+          "/v1/userinfo": {
+            "status": 200,
+            "body": {
+              "meta": {
+                "code": 200,
+                "message": "Success"
+              },
+              "session": {
+                "remainingSeconds": 3600
+              },
+              "user": {
+                "id": "user-9",
+                "userName": "opaque-user",
+                "emails": [
+                  {
+                    "value": "o@example.com",
+                    "type": null
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "authentication_error",
+        "requestsTo": {
+          "/introspect": 1
+        }
+      }
+    },
+    {
+      "id": "introspection-wrong-issuer",
+      "description": "active but from another issuer is rejected",
+      "token": "fake-opaque-token",
+      "config": {
+        "mode": "auto",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "introspection": {
+          "endpoint": "{{base}}/introspect",
+          "clientId": "client-1",
+          "clientSecret": "fake-secret"
+        }
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          },
+          "/introspect": {
+            "requireMethod": "POST",
+            "requireAuthorization": "Basic Y2xpZW50LTE6ZmFrZS1zZWNyZXQ=",
+            "requireBody": "token=fake-opaque-token&token_type_hint=access_token",
+            "status": 200,
+            "body": {
+              "active": true,
+              "sub": "user-7",
+              "scope": "read write",
+              "exp": 1767229200,
+              "username": "intro-user",
+              "email": "i@example.com",
+              "aud": "https://mcp.example.test",
+              "iss": "https://evil.example.test",
+              "client_id": "c1"
+            }
+          },
+          "/v1/userinfo": {
+            "status": 200,
+            "body": {
+              "meta": {
+                "code": 200,
+                "message": "Success"
+              },
+              "session": {
+                "remainingSeconds": 3600
+              },
+              "user": {
+                "id": "user-9",
+                "userName": "opaque-user",
+                "emails": [
+                  {
+                    "value": "o@example.com",
+                    "type": null
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "authentication_error",
+        "requestsTo": {
+          "/introspect": 1
+        }
+      }
+    },
+    {
+      "id": "introspection-active-without-subject",
+      "description": "active without sub cannot identify anyone",
+      "token": "fake-opaque-token",
+      "config": {
+        "mode": "auto",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "introspection": {
+          "endpoint": "{{base}}/introspect",
+          "clientId": "client-1",
+          "clientSecret": "fake-secret"
+        }
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          },
+          "/introspect": {
+            "requireMethod": "POST",
+            "requireAuthorization": "Basic Y2xpZW50LTE6ZmFrZS1zZWNyZXQ=",
+            "requireBody": "token=fake-opaque-token&token_type_hint=access_token",
+            "status": 200,
+            "body": {
+              "active": true,
+              "scope": "read"
+            }
+          },
+          "/v1/userinfo": {
+            "status": 200,
+            "body": {
+              "meta": {
+                "code": 200,
+                "message": "Success"
+              },
+              "session": {
+                "remainingSeconds": 3600
+              },
+              "user": {
+                "id": "user-9",
+                "userName": "opaque-user",
+                "emails": [
+                  {
+                    "value": "o@example.com",
+                    "type": null
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "authentication_error",
+        "requestsTo": {
+          "/introspect": 1
+        }
+      }
+    },
+    {
+      "id": "introspection-no-expiry",
+      "description": "introspection without exp yields a null expiry",
+      "token": "fake-opaque-token",
+      "config": {
+        "mode": "auto",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "introspection": {
+          "endpoint": "{{base}}/introspect",
+          "clientId": "client-1",
+          "clientSecret": "fake-secret"
+        }
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          },
+          "/introspect": {
+            "requireMethod": "POST",
+            "requireAuthorization": "Basic Y2xpZW50LTE6ZmFrZS1zZWNyZXQ=",
+            "requireBody": "token=fake-opaque-token&token_type_hint=access_token",
+            "status": 200,
+            "body": {
+              "active": true,
+              "sub": "user-7",
+              "scope": "read",
+              "aud": "https://mcp.example.test"
+            }
+          },
+          "/v1/userinfo": {
+            "status": 200,
+            "body": {
+              "meta": {
+                "code": 200,
+                "message": "Success"
+              },
+              "session": {
+                "remainingSeconds": 3600
+              },
+              "user": {
+                "id": "user-9",
+                "userName": "opaque-user",
+                "emails": [
+                  {
+                    "value": "o@example.com",
+                    "type": null
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "ok",
+        "authInfo": {
+          "subject": "user-7",
+          "scopes": [
+            "read"
+          ],
+          "hasExpiresAt": false
+        }
+      }
+    },
+    {
+      "id": "introspection-bad-client-credentials",
+      "description": "the platform rejecting our client credentials is an API error, not a rejected token",
+      "token": "fake-opaque-token",
+      "config": {
+        "mode": "auto",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "introspection": {
+          "endpoint": "{{base}}/introspect",
+          "clientId": "client-1",
+          "clientSecret": "fake-secret"
+        }
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          },
+          "/introspect": {
+            "requireMethod": "POST",
+            "requireAuthorization": "Basic never-matches",
+            "requireBody": "token=fake-opaque-token&token_type_hint=access_token",
+            "status": 200,
+            "body": {}
+          },
+          "/v1/userinfo": {
+            "status": 200,
+            "body": {
+              "meta": {
+                "code": 200,
+                "message": "Success"
+              },
+              "session": {
+                "remainingSeconds": 3600
+              },
+              "user": {
+                "id": "user-9",
+                "userName": "opaque-user",
+                "emails": [
+                  {
+                    "value": "o@example.com",
+                    "type": null
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "api_error",
+        "requestsTo": {
+          "/introspect": 1
+        }
+      }
+    },
+    {
+      "id": "introspection-server-error",
+      "description": "introspection 500 fails closed as an API error without calling userinfo",
+      "token": "fake-opaque-token",
+      "config": {
+        "mode": "auto",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "introspection": {
+          "endpoint": "{{base}}/introspect",
+          "clientId": "client-1",
+          "clientSecret": "fake-secret"
+        }
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          },
+          "/introspect": {
+            "requireMethod": "POST",
+            "requireAuthorization": "Basic Y2xpZW50LTE6ZmFrZS1zZWNyZXQ=",
+            "requireBody": "token=fake-opaque-token&token_type_hint=access_token",
+            "status": 500,
+            "rawBody": "introspection failure"
+          },
+          "/v1/userinfo": {
+            "status": 200,
+            "body": {
+              "meta": {
+                "code": 200,
+                "message": "Success"
+              },
+              "session": {
+                "remainingSeconds": 3600
+              },
+              "user": {
+                "id": "user-9",
+                "userName": "opaque-user",
+                "emails": [
+                  {
+                    "value": "o@example.com",
+                    "type": null
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "api_error",
+        "requestsTo": {
+          "/introspect": 1,
+          "/v1/userinfo": 0
+        }
+      }
+    },
+    {
+      "id": "introspection-not-used-for-jwt",
+      "description": "a JWT is verified locally even when introspection is configured",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.Mhy9Q8_He4oj84zkhpmBf1q7B_OZHBY88ROXbSH8_K5DJ6xKC8o66uWU_aMl6-pF6eSlY3j55VR5Xba75jhuzEafvZT--iqoqmqyb-cXuMzN68DvJl6aJiGydeSP3xuAX_tkFzhuNNoYuyA6bRqbsJQDxrGjsR1To7No1EAqkn2SC2ZpjNdoNw9IT0GmgcqkuuyYuBl5Bni_auLx850Jys3G8kO2RqR3k2KMyiJK0Wj8GXlkhMM_c6nYqjfjr8Uksw_ld3dtLHU4fg_tVb8ZYULB1FkjAAsO38GBVjujrgSkXAMpd1VwKBWRNB_Bk62BKwZFy1JM2nEfDdgtatfojg",
+      "config": {
+        "mode": "auto",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "introspection": {
+          "endpoint": "{{base}}/introspect",
+          "clientId": "client-1",
+          "clientSecret": "fake-secret"
+        }
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          },
+          "/introspect": {
+            "requireMethod": "POST",
+            "requireAuthorization": "Basic Y2xpZW50LTE6ZmFrZS1zZWNyZXQ=",
+            "requireBody": "token=fake-opaque-token&token_type_hint=access_token",
+            "status": 200,
+            "body": {
+              "active": true,
+              "sub": "user-7",
+              "scope": "read write",
+              "exp": 1767229200,
+              "username": "intro-user",
+              "email": "i@example.com",
+              "aud": "https://mcp.example.test",
+              "iss": "https://auth.example.test/oidc/env1",
+              "client_id": "c1"
+            }
+          },
+          "/v1/userinfo": {
+            "status": 200,
+            "body": {
+              "meta": {
+                "code": 200,
+                "message": "Success"
+              },
+              "session": {
+                "remainingSeconds": 3600
+              },
+              "user": {
+                "id": "user-9",
+                "userName": "opaque-user",
+                "emails": [
+                  {
+                    "value": "o@example.com",
+                    "type": null
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "ok",
+        "authInfo": {
+          "subject": "user-1",
+          "username": "jdoe",
+          "email": "jane@example.com",
+          "scopes": [
+            "read",
+            "write"
+          ],
+          "hasExpiresAt": true,
+          "expiresAtEpoch": 1767229200
+        },
+        "requestsTo": {
+          "/introspect": 0,
+          "/v1/userinfo": 0
+        }
+      }
+    },
+    {
+      "id": "introspection-mode-userinfo-ignores-it",
+      "description": "mode userinfo never introspects",
+      "token": "fake-opaque-token",
+      "config": {
+        "mode": "userinfo",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "introspection": {
+          "endpoint": "{{base}}/introspect",
+          "clientId": "client-1",
+          "clientSecret": "fake-secret"
+        }
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          },
+          "/introspect": {
+            "requireMethod": "POST",
+            "requireAuthorization": "Basic Y2xpZW50LTE6ZmFrZS1zZWNyZXQ=",
+            "requireBody": "token=fake-opaque-token&token_type_hint=access_token",
+            "status": 200,
+            "body": {
+              "active": true,
+              "sub": "user-7",
+              "scope": "read write",
+              "exp": 1767229200,
+              "username": "intro-user",
+              "email": "i@example.com",
+              "aud": "https://mcp.example.test",
+              "iss": "https://auth.example.test/oidc/env1",
+              "client_id": "c1"
+            }
+          },
+          "/v1/userinfo": {
+            "status": 200,
+            "body": {
+              "meta": {
+                "code": 200,
+                "message": "Success"
+              },
+              "session": {
+                "remainingSeconds": 3600
+              },
+              "user": {
+                "id": "user-9",
+                "userName": "opaque-user",
+                "emails": [
+                  {
+                    "value": "o@example.com",
+                    "type": null
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "ok",
+        "authInfo": {
+          "subject": "user-9",
+          "scopes": []
+        },
+        "requestsTo": {
+          "/introspect": 0,
+          "/v1/userinfo": 1
+        }
+      }
+    },
+    {
+      "id": "retry-userinfo-503-then-ok",
+      "description": "a transient 503 is retried",
+      "token": "fake-opaque-token",
+      "config": {
+        "mode": "userinfo",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "maxRetries": 2,
+        "retryBaseDelayMs": 1
+      },
+      "upstream": {
+        "routes": {
+          "/v1/userinfo": {
+            "sequence": [
+              {
+                "status": 503,
+                "rawBody": "x"
+              },
+              {
+                "status": 200,
+                "body": {
+                  "meta": {
+                    "code": 200,
+                    "message": "Success"
+                  },
+                  "session": {
+                    "remainingSeconds": 3600
+                  },
+                  "user": {
+                    "id": "user-9",
+                    "userName": "opaque-user",
+                    "emails": [
+                      {
+                        "value": "o@example.com",
+                        "type": null
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "outcome": "ok",
+        "authInfo": {
+          "subject": "user-9"
+        },
+        "requestsTo": {
+          "/v1/userinfo": 2
+        }
+      }
+    },
+    {
+      "id": "retry-userinfo-exhausted",
+      "description": "retries are bounded",
+      "token": "fake-opaque-token",
+      "config": {
+        "mode": "userinfo",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "maxRetries": 2,
+        "retryBaseDelayMs": 1
+      },
+      "upstream": {
+        "routes": {
+          "/v1/userinfo": {
+            "sequence": [
+              {
+                "status": 503,
+                "rawBody": "x"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "outcome": "api_error",
+        "requestsTo": {
+          "/v1/userinfo": 3
+        }
+      }
+    },
+    {
+      "id": "retry-disabled-by-default",
+      "description": "no retry unless maxRetries is set",
+      "token": "fake-opaque-token",
+      "config": {
+        "mode": "userinfo",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/v1/userinfo": {
+            "sequence": [
+              {
+                "status": 503,
+                "rawBody": "x"
+              },
+              {
+                "status": 200,
+                "body": {
+                  "meta": {
+                    "code": 200,
+                    "message": "Success"
+                  },
+                  "session": {
+                    "remainingSeconds": 3600
+                  },
+                  "user": {
+                    "id": "user-9",
+                    "userName": "opaque-user",
+                    "emails": [
+                      {
+                        "value": "o@example.com",
+                        "type": null
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "outcome": "api_error",
+        "requestsTo": {
+          "/v1/userinfo": 1
+        }
+      }
+    },
+    {
+      "id": "retry-never-on-401",
+      "description": "a 401 is never retried",
+      "token": "fake-opaque-token",
+      "config": {
+        "mode": "userinfo",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "maxRetries": 2,
+        "retryBaseDelayMs": 1
+      },
+      "upstream": {
+        "routes": {
+          "/v1/userinfo": {
+            "sequence": [
+              {
+                "status": 401,
+                "rawBody": "x"
+              },
+              {
+                "status": 200,
+                "body": {
+                  "meta": {
+                    "code": 200,
+                    "message": "Success"
+                  },
+                  "session": {
+                    "remainingSeconds": 3600
+                  },
+                  "user": {
+                    "id": "user-9",
+                    "userName": "opaque-user",
+                    "emails": [
+                      {
+                        "value": "o@example.com",
+                        "type": null
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "outcome": "authentication_error",
+        "requestsTo": {
+          "/v1/userinfo": 1
+        }
+      }
+    },
+    {
+      "id": "retry-never-on-500",
+      "description": "only 502, 503, 504 and timeouts are retried",
+      "token": "fake-opaque-token",
+      "config": {
+        "mode": "userinfo",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "maxRetries": 2,
+        "retryBaseDelayMs": 1
+      },
+      "upstream": {
+        "routes": {
+          "/v1/userinfo": {
+            "sequence": [
+              {
+                "status": 500,
+                "rawBody": "x"
+              },
+              {
+                "status": 200,
+                "body": {
+                  "meta": {
+                    "code": 200,
+                    "message": "Success"
+                  },
+                  "session": {
+                    "remainingSeconds": 3600
+                  },
+                  "user": {
+                    "id": "user-9",
+                    "userName": "opaque-user",
+                    "emails": [
+                      {
+                        "value": "o@example.com",
+                        "type": null
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "outcome": "api_error",
+        "requestsTo": {
+          "/v1/userinfo": 1
+        }
+      }
+    },
+    {
+      "id": "retry-jwks-503-then-ok",
+      "description": "the JWKS fetch is retried too",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.Mhy9Q8_He4oj84zkhpmBf1q7B_OZHBY88ROXbSH8_K5DJ6xKC8o66uWU_aMl6-pF6eSlY3j55VR5Xba75jhuzEafvZT--iqoqmqyb-cXuMzN68DvJl6aJiGydeSP3xuAX_tkFzhuNNoYuyA6bRqbsJQDxrGjsR1To7No1EAqkn2SC2ZpjNdoNw9IT0GmgcqkuuyYuBl5Bni_auLx850Jys3G8kO2RqR3k2KMyiJK0Wj8GXlkhMM_c6nYqjfjr8Uksw_ld3dtLHU4fg_tVb8ZYULB1FkjAAsO38GBVjujrgSkXAMpd1VwKBWRNB_Bk62BKwZFy1JM2nEfDdgtatfojg",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "maxRetries": 2,
+        "retryBaseDelayMs": 1
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "sequence": [
+              {
+                "status": 503,
+                "rawBody": "x"
+              },
+              {
+                "status": 200,
+                "body": {
+                  "keys": [
+                    {
+                      "kty": "RSA",
+                      "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                      "e": "AQAB",
+                      "kid": "rsa-1",
+                      "alg": "RS256",
+                      "use": "sig"
+                    },
+                    {
+                      "kty": "EC",
+                      "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                      "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                      "crv": "P-256",
+                      "kid": "ec-1",
+                      "alg": "ES256",
+                      "use": "sig"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "outcome": "ok",
+        "authInfo": {
+          "subject": "user-1",
+          "username": "jdoe",
+          "email": "jane@example.com",
+          "scopes": [
+            "read",
+            "write"
+          ],
+          "hasExpiresAt": true,
+          "expiresAtEpoch": 1767229200
+        },
+        "requestsTo": {
+          "/jwks": 2
+        }
+      }
+    },
+    {
+      "id": "jwks-stampede",
+      "description": "100 concurrent verifications on a cold cache fetch the JWKS once",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.Mhy9Q8_He4oj84zkhpmBf1q7B_OZHBY88ROXbSH8_K5DJ6xKC8o66uWU_aMl6-pF6eSlY3j55VR5Xba75jhuzEafvZT--iqoqmqyb-cXuMzN68DvJl6aJiGydeSP3xuAX_tkFzhuNNoYuyA6bRqbsJQDxrGjsR1To7No1EAqkn2SC2ZpjNdoNw9IT0GmgcqkuuyYuBl5Bni_auLx850Jys3G8kO2RqR3k2KMyiJK0Wj8GXlkhMM_c6nYqjfjr8Uksw_ld3dtLHU4fg_tVb8ZYULB1FkjAAsO38GBVjujrgSkXAMpd1VwKBWRNB_Bk62BKwZFy1JM2nEfDdgtatfojg",
+      "concurrent": 100,
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            },
+            "delayMs": 50
+          }
+        }
+      },
+      "expect": {
+        "outcome": "ok",
+        "authInfo": {
+          "subject": "user-1",
+          "username": "jdoe",
+          "email": "jane@example.com",
+          "scopes": [
+            "read",
+            "write"
+          ],
+          "hasExpiresAt": true,
+          "expiresAtEpoch": 1767229200
+        },
+        "requestsTo": {
+          "/jwks": 1
+        }
+      }
+    },
+    {
+      "id": "jwks-warm-cache",
+      "description": "a second verification makes no JWKS request",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.Mhy9Q8_He4oj84zkhpmBf1q7B_OZHBY88ROXbSH8_K5DJ6xKC8o66uWU_aMl6-pF6eSlY3j55VR5Xba75jhuzEafvZT--iqoqmqyb-cXuMzN68DvJl6aJiGydeSP3xuAX_tkFzhuNNoYuyA6bRqbsJQDxrGjsR1To7No1EAqkn2SC2ZpjNdoNw9IT0GmgcqkuuyYuBl5Bni_auLx850Jys3G8kO2RqR3k2KMyiJK0Wj8GXlkhMM_c6nYqjfjr8Uksw_ld3dtLHU4fg_tVb8ZYULB1FkjAAsO38GBVjujrgSkXAMpd1VwKBWRNB_Bk62BKwZFy1JM2nEfDdgtatfojg",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "steps": [
+        {
+          "expect": {
+            "outcome": "ok",
+            "authInfo": {
+              "subject": "user-1"
+            }
+          }
+        },
+        {
+          "expect": {
+            "outcome": "ok",
+            "authInfo": {
+              "subject": "user-1"
+            }
+          }
+        }
+      ],
+      "expectAfter": {
+        "requestsTo": {
+          "/jwks": 1
+        }
+      }
+    },
+    {
+      "id": "jwks-ttl-refresh",
+      "description": "keys are refetched after the cache TTL",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.Mhy9Q8_He4oj84zkhpmBf1q7B_OZHBY88ROXbSH8_K5DJ6xKC8o66uWU_aMl6-pF6eSlY3j55VR5Xba75jhuzEafvZT--iqoqmqyb-cXuMzN68DvJl6aJiGydeSP3xuAX_tkFzhuNNoYuyA6bRqbsJQDxrGjsR1To7No1EAqkn2SC2ZpjNdoNw9IT0GmgcqkuuyYuBl5Bni_auLx850Jys3G8kO2RqR3k2KMyiJK0Wj8GXlkhMM_c6nYqjfjr8Uksw_ld3dtLHU4fg_tVb8ZYULB1FkjAAsO38GBVjujrgSkXAMpd1VwKBWRNB_Bk62BKwZFy1JM2nEfDdgtatfojg",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "jwksCacheSeconds": 300
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "steps": [
+        {
+          "expect": {
+            "outcome": "ok",
+            "authInfo": {
+              "subject": "user-1"
+            }
+          }
+        },
+        {
+          "advanceSeconds": 301,
+          "expect": {
+            "outcome": "ok",
+            "authInfo": {
+              "subject": "user-1"
+            }
+          }
+        }
+      ],
+      "expectAfter": {
+        "requestsTo": {
+          "/jwks": 2
+        }
+      }
+    },
+    {
+      "id": "jwks-stale-if-error",
+      "description": "a failed refresh keeps using the cached keys",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.Mhy9Q8_He4oj84zkhpmBf1q7B_OZHBY88ROXbSH8_K5DJ6xKC8o66uWU_aMl6-pF6eSlY3j55VR5Xba75jhuzEafvZT--iqoqmqyb-cXuMzN68DvJl6aJiGydeSP3xuAX_tkFzhuNNoYuyA6bRqbsJQDxrGjsR1To7No1EAqkn2SC2ZpjNdoNw9IT0GmgcqkuuyYuBl5Bni_auLx850Jys3G8kO2RqR3k2KMyiJK0Wj8GXlkhMM_c6nYqjfjr8Uksw_ld3dtLHU4fg_tVb8ZYULB1FkjAAsO38GBVjujrgSkXAMpd1VwKBWRNB_Bk62BKwZFy1JM2nEfDdgtatfojg",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "jwksCacheSeconds": 300
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "sequence": [
+              {
+                "status": 200,
+                "body": {
+                  "keys": [
+                    {
+                      "kty": "RSA",
+                      "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                      "e": "AQAB",
+                      "kid": "rsa-1",
+                      "alg": "RS256",
+                      "use": "sig"
+                    },
+                    {
+                      "kty": "EC",
+                      "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                      "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                      "crv": "P-256",
+                      "kid": "ec-1",
+                      "alg": "ES256",
+                      "use": "sig"
+                    }
+                  ]
+                }
+              },
+              {
+                "status": 500,
+                "rawBody": "down"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "expect": {
+            "outcome": "ok",
+            "authInfo": {
+              "subject": "user-1"
+            }
+          }
+        },
+        {
+          "advanceSeconds": 301,
+          "expect": {
+            "outcome": "ok",
+            "authInfo": {
+              "subject": "user-1"
+            }
+          }
+        }
+      ],
+      "expectAfter": {
+        "requestsTo": {
+          "/jwks": 2
+        }
+      }
+    },
+    {
+      "id": "jwks-rotation-refetch-on-unknown-kid",
+      "description": "an unknown kid triggers one refresh that picks up the rotated key",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.Mhy9Q8_He4oj84zkhpmBf1q7B_OZHBY88ROXbSH8_K5DJ6xKC8o66uWU_aMl6-pF6eSlY3j55VR5Xba75jhuzEafvZT--iqoqmqyb-cXuMzN68DvJl6aJiGydeSP3xuAX_tkFzhuNNoYuyA6bRqbsJQDxrGjsR1To7No1EAqkn2SC2ZpjNdoNw9IT0GmgcqkuuyYuBl5Bni_auLx850Jys3G8kO2RqR3k2KMyiJK0Wj8GXlkhMM_c6nYqjfjr8Uksw_ld3dtLHU4fg_tVb8ZYULB1FkjAAsO38GBVjujrgSkXAMpd1VwKBWRNB_Bk62BKwZFy1JM2nEfDdgtatfojg",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "jwksCacheSeconds": 3600,
+        "jwksCooldownSeconds": 30
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "sequence": [
+              {
+                "status": 200,
+                "body": {
+                  "keys": [
+                    {
+                      "kty": "RSA",
+                      "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                      "e": "AQAB",
+                      "kid": "rsa-1",
+                      "alg": "RS256",
+                      "use": "sig"
+                    },
+                    {
+                      "kty": "EC",
+                      "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                      "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                      "crv": "P-256",
+                      "kid": "ec-1",
+                      "alg": "ES256",
+                      "use": "sig"
+                    }
+                  ]
+                }
+              },
+              {
+                "status": 200,
+                "body": {
+                  "keys": [
+                    {
+                      "kty": "RSA",
+                      "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                      "e": "AQAB",
+                      "kid": "rsa-1",
+                      "alg": "RS256",
+                      "use": "sig"
+                    },
+                    {
+                      "kty": "EC",
+                      "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                      "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                      "crv": "P-256",
+                      "kid": "ec-1",
+                      "alg": "ES256",
+                      "use": "sig"
+                    },
+                    {
+                      "kty": "RSA",
+                      "n": "q9x3D26syfhX96j9U0KTRmF8lw9csiWLiylTYkEHl6u-rYqWP2p3CROpC3Pn46B0bOka-394wjY7OP4zVbPVDVIPRJKUonfpJWnoFdM76eoAiOrdB_016VEMlFAIIGFSkgmypv986gW79TynONhKBUYPzp24CUfbzC4nUGBphfMQMdPcYrYm3sUq8gKoEcuLz7XIYcBrYj1yOG5CiEwcRr-eaQoPS58fITECGcWaQfBp1SVf7Yc4NjKcrHZFV5FVfrsnh26fBm-5u65SIDxoX7XshdHD4xvdt02c3Yqq76lEaMeUmFJvzxN0Va5MdPpozd1bwbwwWHxtH00lIi3H8Q",
+                      "e": "AQAB",
+                      "kid": "rsa-2",
+                      "alg": "RS256",
+                      "use": "sig"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "expect": {
+            "outcome": "ok",
+            "authInfo": {
+              "subject": "user-1"
+            }
+          }
+        },
+        {
+          "advanceSeconds": 31,
+          "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0yIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.MsNGxHExHET8XsOgAweet5KfYRXwwE0DSBU29ToJXZxTBZkRmiARDD_XWffL9dMY6T_KMcnDoIi5fTy6KCiqWyZZgxd-MoK_VATW6o-_1CX0gNmaQH-yZSoa-6gH1JwK1FI7fR3LntCfEhrHiXpssYv7-ruuEmBV-JTHKgkflYr4AE_A5Ial42T73kAF8zHroQzY7ksp_9Fc5Ud95RxeAtLUeH4DZHTsTpWCw2FhQHL6m6wGH59RzgqEjqHTtkSZUgWQrcWAvXqwM5WjS13J1REYhZDS8fsjRSAunQ8lBJWvgTKCwkjcF-zIJNDB_9rlZM2EAfmWns2puyVQvLXlZA",
+          "expect": {
+            "outcome": "ok",
+            "authInfo": {
+              "subject": "user-1"
+            }
+          }
+        }
+      ],
+      "expectAfter": {
+        "requestsTo": {
+          "/jwks": 2
+        }
+      }
+    },
+    {
+      "id": "jwks-unknown-kid-cooldown",
+      "description": "repeated unknown kids refresh at most once per cooldown",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS11bmtub3duIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.D5mi8Mld4YkY0evGMEEZpRE816zuDYXusaEs7SvU4huDR0t2lLR2u25faI58f5fEm5m5nK0MntLMFg5S5TpS0IxAxbFyHBDlUwWW4TiO0g7DGswXmGMLhACfwmySeGUKhnPrAjkwsoN3gTDSsJ7JtrUspPTewYrb4hFzEOtEiyDXpPGIPrOV4L1pgtd8uXwccVvlAdM0CcURv9drXFeGrRiB9W-7uw3nSQrPwRFKTR3qjb7agV6DVRyRgsBJ38YIMEO4ta-kTTGwL8clgsORUIXsL6do5V7Wqq4zqEJHcfciO6519wrM_LeWzU44EShAyp1bVWUTgd315GrI1w6Sig",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "jwksCacheSeconds": 3600,
+        "jwksCooldownSeconds": 30
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "steps": [
+        {
+          "expect": {
+            "outcome": "authentication_error"
+          }
+        },
+        {
+          "expect": {
+            "outcome": "authentication_error"
+          }
+        },
+        {
+          "advanceSeconds": 31,
+          "expect": {
+            "outcome": "authentication_error"
+          }
+        }
+      ],
+      "expectAfter": {
+        "requestsTo": {
+          "/jwks": 2
+        }
+      }
+    },
+    {
+      "id": "userinfo-cache-off-by-default",
+      "description": "no caching unless configured",
+      "token": "fake-opaque-token",
+      "config": {
+        "mode": "userinfo",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/v1/userinfo": {
+            "status": 200,
+            "body": {
+              "meta": {
+                "code": 200,
+                "message": "Success"
+              },
+              "session": {
+                "remainingSeconds": 3600
+              },
+              "user": {
+                "id": "user-9",
+                "userName": "opaque-user",
+                "emails": [
+                  {
+                    "value": "o@example.com",
+                    "type": null
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "steps": [
+        {
+          "expect": {
+            "outcome": "ok",
+            "authInfo": {
+              "subject": "user-9"
+            }
+          }
+        },
+        {
+          "expect": {
+            "outcome": "ok",
+            "authInfo": {
+              "subject": "user-9"
+            }
+          }
+        }
+      ],
+      "expectAfter": {
+        "requestsTo": {
+          "/v1/userinfo": 2
+        }
+      }
+    },
+    {
+      "id": "userinfo-cache-hit",
+      "description": "a repeated token is served from cache",
+      "token": "fake-opaque-token",
+      "config": {
+        "mode": "userinfo",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "userinfoCacheSeconds": 60
+      },
+      "upstream": {
+        "routes": {
+          "/v1/userinfo": {
+            "status": 200,
+            "body": {
+              "meta": {
+                "code": 200,
+                "message": "Success"
+              },
+              "session": {
+                "remainingSeconds": 3600
+              },
+              "user": {
+                "id": "user-9",
+                "userName": "opaque-user",
+                "emails": [
+                  {
+                    "value": "o@example.com",
+                    "type": null
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "steps": [
+        {
+          "expect": {
+            "outcome": "ok",
+            "authInfo": {
+              "subject": "user-9"
+            }
+          }
+        },
+        {
+          "expect": {
+            "outcome": "ok",
+            "authInfo": {
+              "subject": "user-9"
+            }
+          }
+        }
+      ],
+      "expectAfter": {
+        "requestsTo": {
+          "/v1/userinfo": 1
+        }
+      }
+    },
+    {
+      "id": "userinfo-cache-ttl-expiry",
+      "description": "the entry expires after the TTL",
+      "token": "fake-opaque-token",
+      "config": {
+        "mode": "userinfo",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "userinfoCacheSeconds": 60
+      },
+      "upstream": {
+        "routes": {
+          "/v1/userinfo": {
+            "status": 200,
+            "body": {
+              "meta": {
+                "code": 200,
+                "message": "Success"
+              },
+              "session": {
+                "remainingSeconds": 3600
+              },
+              "user": {
+                "id": "user-9",
+                "userName": "opaque-user",
+                "emails": [
+                  {
+                    "value": "o@example.com",
+                    "type": null
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "steps": [
+        {
+          "expect": {
+            "outcome": "ok",
+            "authInfo": {
+              "subject": "user-9"
+            }
+          }
+        },
+        {
+          "advanceSeconds": 61,
+          "expect": {
+            "outcome": "ok",
+            "authInfo": {
+              "subject": "user-9"
+            }
+          }
+        }
+      ],
+      "expectAfter": {
+        "requestsTo": {
+          "/v1/userinfo": 2
+        }
+      }
+    },
+    {
+      "id": "userinfo-cache-bounded-by-token-expiry",
+      "description": "an entry never outlives the token's own expiry",
+      "token": "fake-opaque-token",
+      "config": {
+        "mode": "userinfo",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "userinfoCacheSeconds": 60
+      },
+      "upstream": {
+        "routes": {
+          "/v1/userinfo": {
+            "status": 200,
+            "body": {
+              "meta": {
+                "code": 200,
+                "message": "Success"
+              },
+              "session": {
+                "remainingSeconds": 30
+              },
+              "user": {
+                "id": "user-9",
+                "userName": "opaque-user",
+                "emails": [
+                  {
+                    "value": "o@example.com",
+                    "type": null
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "steps": [
+        {
+          "expect": {
+            "outcome": "ok",
+            "authInfo": {
+              "subject": "user-9"
+            }
+          }
+        },
+        {
+          "advanceSeconds": 31,
+          "expect": {
+            "outcome": "ok",
+            "authInfo": {
+              "subject": "user-9"
+            }
+          }
+        }
+      ],
+      "expectAfter": {
+        "requestsTo": {
+          "/v1/userinfo": 2
+        }
+      }
+    },
+    {
+      "id": "userinfo-cache-never-caches-failures",
+      "description": "a rejected token is not cached",
+      "token": "fake-opaque-token",
+      "config": {
+        "mode": "userinfo",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "userinfoCacheSeconds": 60
+      },
+      "upstream": {
+        "routes": {
+          "/v1/userinfo": {
+            "sequence": [
+              {
+                "status": 401,
+                "rawBody": "x"
+              },
+              {
+                "status": 200,
+                "body": {
+                  "meta": {
+                    "code": 200,
+                    "message": "Success"
+                  },
+                  "session": {
+                    "remainingSeconds": 3600
+                  },
+                  "user": {
+                    "id": "user-9",
+                    "userName": "opaque-user",
+                    "emails": [
+                      {
+                        "value": "o@example.com",
+                        "type": null
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "expect": {
+            "outcome": "authentication_error"
+          }
+        },
+        {
+          "expect": {
+            "outcome": "ok",
+            "authInfo": {
+              "subject": "user-9"
+            }
+          }
+        }
+      ],
+      "expectAfter": {
+        "requestsTo": {
+          "/v1/userinfo": 2
+        }
+      }
+    }
+  ]
+}

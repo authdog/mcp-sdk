@@ -56,10 +56,11 @@ func main() {
 
 ### Wiring the Verifier into an MCP server's auth middleware
 
-MCP servers that speak Streamable HTTP receive the access token in the
-`Authorization: Bearer ...` header. Verify it once in middleware and put the
-resulting `*AuthInfo` on the request context so your tool and resource handlers
-can authorize against the verified identity.
+The official MCP Go SDK (`github.com/modelcontextprotocol/go-sdk`, tested with
+v1.8.0) authenticates Streamable HTTP requests with `auth.RequireBearerToken`.
+The `mcpadapter` package adapts a `*authdogmcp.Verifier` to that hook, so a
+rejected token answers 401 with a `WWW-Authenticate` challenge, and tool
+handlers read the verified identity from `req.Extra.TokenInfo`.
 
 ```go
 package main
@@ -67,45 +68,15 @@ package main
 import (
     "context"
     "net/http"
-    "strings"
 
     authdogmcp "github.com/authdog/mcp-sdk/go"
+    "github.com/authdog/mcp-sdk/go/mcpadapter"
+    "github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-type ctxKey struct{}
-
-// AuthInfoFromContext returns the verified identity attached by the middleware.
-func AuthInfoFromContext(ctx context.Context) (*authdogmcp.AuthInfo, bool) {
-    info, ok := ctx.Value(ctxKey{}).(*authdogmcp.AuthInfo)
-    return info, ok
-}
-
-// RequireAuth verifies the bearer token on each request and attaches the
-// resolved AuthInfo to the context before invoking the MCP handler.
-func RequireAuth(verifier *authdogmcp.Verifier, next http.Handler) http.Handler {
-    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-        token := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-        if token == "" {
-            w.Header().Set("WWW-Authenticate", "Bearer")
-            http.Error(w, "missing bearer token", http.StatusUnauthorized)
-            return
-        }
-
-        info, err := verifier.VerifyToken(r.Context(), token)
-        if err != nil {
-            if authdogmcp.IsAuthenticationError(err) {
-                w.Header().Set("WWW-Authenticate", "Bearer")
-                http.Error(w, "invalid token", http.StatusUnauthorized)
-                return
-            }
-            http.Error(w, "auth backend error", http.StatusBadGateway)
-            return
-        }
-
-        // Attach the verified identity; handlers read it via AuthInfoFromContext.
-        ctx := context.WithValue(r.Context(), ctxKey{}, info)
-        next.ServeHTTP(w, r.WithContext(ctx))
-    })
+type whoamiOut struct {
+    User  string `json:"user"`
+    Email string `json:"email"`
 }
 
 func main() {
@@ -113,13 +84,50 @@ func main() {
         BaseURL: "https://api.authdog.com",
     })
 
-    // mcpHandler is your MCP server's Streamable HTTP handler.
-    var mcpHandler http.Handler = http.NewServeMux()
+    server := mcp.NewServer(&mcp.Implementation{Name: "my-server", Version: "1.0.0"}, nil)
+    mcp.AddTool(server, &mcp.Tool{Name: "whoami"},
+        func(ctx context.Context, req *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, whoamiOut, error) {
+            info := req.Extra.TokenInfo // set by the adapter
+            email, _ := info.Extra["email"].(string)
+            return nil, whoamiOut{User: info.UserID, Email: email}, nil
+        })
 
-    http.Handle("/mcp", RequireAuth(verifier, mcpHandler))
+    mcpHandler := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return server }, nil)
+
+    protected := mcpadapter.RequireBearerToken(verifier, mcpadapter.Options{
+        ResourceMetadataURL:    "https://mcp.example.com/.well-known/oauth-protected-resource",
+        Resource:               "https://mcp.example.com/mcp",
+        Scopes:                 []string{"mcp:tools"}, // enforced by the SDK: 403 when missing
+        AllowMissingExpiration: true,                  // userinfo tokens may carry no expiry
+    })(mcpHandler)
+
+    http.Handle("/mcp", protected)
     _ = http.ListenAndServe(":8080", nil)
 }
 ```
+
+`mcpadapter` is a separate Go module (`github.com/authdog/mcp-sdk/go/mcpadapter`)
+because the official SDK requires Go 1.25 and several extra dependencies; the
+core module stays on Go 1.21 with only `golang-jwt`. Import the adapter only if
+you use the official SDK.
+
+Error mapping (the SDK middleware turns the adapter's errors into HTTP):
+
+| Verifier outcome | HTTP answer |
+| --- | --- |
+| `AuthInfo` | request proceeds; `TokenInfo` has `UserID`, `Scopes`, `Expiration` and `Extra` (`subject`, `client_id`, `username`, `email`, `resource`, `token`) |
+| `*AuthenticationError` | 401 (wraps `auth.ErrInvalidToken`), `WWW-Authenticate: Bearer resource_metadata="..."` |
+| missing or malformed `Authorization` header | 401 with the same challenge |
+| scopes in `Options.Scopes` not granted | 403, challenge carries `scope="..."` |
+| `*APIError` or other error | 500 (`ErrVerificationUnavailable`; the SDK has no 503), no challenge |
+
+The SDK writes its own challenge: it has no `error="invalid_token"` or
+`error="insufficient_scope"` parameter and no insufficient-scope error type, so
+an `*InsufficientScopeError` returned by the verifier surfaces as 500; use
+`Options.Scopes` for 403. The SDK has no expected-resource check, so `Resource`
+is only reported in `TokenInfo.Extra["resource"]` (set `Audience` on the
+verifier to enforce `aud`). Without `AllowMissingExpiration` the SDK answers 401
+for tokens with no expiry. Error messages never contain the token.
 
 ## API Reference
 
@@ -148,10 +156,68 @@ type AuthInfo struct {
     Subject   string     // User.ID
     Username  string     // User.UserName
     Email     string     // first User.Emails value, or ""
-    Scopes    []string   // currently empty (userinfo does not return scopes yet)
-    ExpiresAt *time.Time // now + Session.RemainingSeconds, or nil if absent
-    User      User       // full user record from the userinfo endpoint
+    Scopes    []string   // from the scope/scp claim (JWT, introspection); empty for userinfo
+    ExpiresAt *time.Time // exp claim, or now + Session.RemainingSeconds, or nil if absent
+    User      User       // full user record from userinfo; zero value for JWT/introspection
+    Claims    map[string]any // verified JWT claims or introspection response; nil for userinfo
 }
+```
+
+### Verification modes and options
+
+`New(cfg) (*Verifier, error)` is like `NewVerifier` but returns an error for an
+invalid configuration (`NewVerifier` panics). The additional `VerifierConfig`
+fields, all optional:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `Mode` | `ModeAuto` | `ModeUserinfo`, `ModeJWT`, or `ModeAuto` |
+| `Issuer` | none | Expected `iss`; enables local verification. Required for `ModeJWT` |
+| `Audience` | none | Expected `aud`; not checked when empty |
+| `JWKSURI` | discovered | Skips `{Issuer}/.well-known/openid-configuration` discovery |
+| `Algorithms` | RS256, ES256, EdDSA | `none` and HMAC are never accepted, even if listed |
+| `ClockSkew` | 60 s | Tolerance for `exp` and `nbf` (negative means none) |
+| `Now` | `time.Now` | Injectable clock, also used for caches and `ExpiresAt` |
+| `MaxRetries` | 0 | Retries for timeouts, 502, 503, 504 (never 401 or other statuses) |
+| `RetryBaseDelay` | 100 ms | Doubles per attempt with jitter |
+| `JWKSCacheTTL` | 300 s | A failed refresh keeps the cached keys (at most 24 h) |
+| `JWKSCooldown` | 30 s | Minimum gap between JWKS fetches caused by a stale cache or unknown `kid` |
+| `UserinfoCacheTTL` | 0 (off) | Caches successes only, keyed by SHA-256 of the token, never past its expiry, 1000 entries max |
+| `Introspection` | none | `&IntrospectionConfig{Endpoint, ClientID, ClientSecret}`; opt-in RFC 7662 for opaque tokens (endpoint defaults to `{Issuer}/introspect`) |
+
+Verification order: empty token (rejected, no request); with an `Issuer` set,
+a JWT-shaped token is verified locally against the issuer's JWKS and a failure
+is final (it is never retried against userinfo); then introspection of opaque
+tokens, when configured; then the userinfo endpoint.
+
+```go
+verifier, err := authdogmcp.New(authdogmcp.VerifierConfig{
+    BaseURL:  "https://api.authdog.com",
+    Issuer:   "https://auth.example.com/oidc/env1",
+    Audience: "https://mcp.example.com",
+})
+```
+
+### Scope checks and challenges
+
+```go
+if err := authdogmcp.RequireScopes(info.Scopes, []string{"read", "write"}); err != nil {
+    var se *authdogmcp.InsufficientScopeError
+    if errors.As(err, &se) {
+        _ = se.MissingScopes // in required order, deduplicated
+    }
+}
+
+// Maps a verification error to a status and WWW-Authenticate value:
+// authentication error -> 401 invalid_token, insufficient scope -> 403,
+// API error -> 503 with no challenge.
+c, ok := authdogmcp.ChallengeForError(err, "https://mcp.example.com/.well-known/oauth-protected-resource")
+
+c, err := authdogmcp.BuildChallenge(authdogmcp.ChallengeInsufficientScope, []string{"read"}, "")
+
+// RFC 9728 document; JSON key order follows the contract.
+doc, err := authdogmcp.BuildProtectedResourceMetadata(
+    "https://mcp.example.com", []string{"https://auth.example.com/oidc/env1"}, []string{"read"}, "Example MCP")
 ```
 
 ## Error Handling
@@ -160,7 +226,10 @@ The SDK provides structured error handling:
 
 - `AuthenticationError`: token rejected (HTTP 401 responses).
 - `APIError`: other non-2xx responses or transport-level failures.
+- `InsufficientScopeError`: returned by `RequireScopes`; carries `MissingScopes` and `RequiredScopes` (maps to HTTP 403).
 - `AuthdogError`: base error type for the SDK.
+
+All checks work through wrapped errors (`errors.As`). No error message contains the bearer token.
 
 ```go
 if authdogmcp.IsAuthenticationError(err) {
@@ -190,4 +259,4 @@ golangci-lint run
 
 ## Dependencies
 
-This SDK has no external dependencies and uses only the Go standard library.
+The only external dependency is [`github.com/golang-jwt/jwt/v5`](https://github.com/golang-jwt/jwt), used for JWS signature and claim validation; JWKS parsing and everything else use the Go standard library.

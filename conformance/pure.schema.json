@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Authdog MCP SDK pure-function vectors",
+  "type": "object",
+  "required": [
+    "suite",
+    "vectors"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "suite": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "vectors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "description",
+          "op",
+          "input",
+          "expect"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "description": {
+            "type": "string"
+          },
+          "op": {
+            "enum": [
+              "requireScopes",
+              "challenge",
+              "resourceMetadata"
+            ]
+          },
+          "input": {
+            "type": "object"
+          },
+          "expect": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

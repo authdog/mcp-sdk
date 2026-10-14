@@ -1,0 +1,49 @@
+name: Dart MCP SDK Tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'dart/**'
+      - '.github/workflows/dart-test.yml'
+      - '.moon/workspace.yml'
+      - '.moon/toolchain.yml'
+      - '.prototools'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'dart/**'
+      - '.github/workflows/dart-test.yml'
+      - '.moon/workspace.yml'
+      - '.moon/toolchain.yml'
+      - '.prototools'
+
+jobs:
+  test:
+    name: Test Dart MCP SDK
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+
+    - name: Setup Dart
+      uses: dart-lang/setup-dart@v1
+      with:
+        sdk: '3.5.4'
+
+    - name: Setup Moon + Proto
+      uses: ./.github/actions/setup-moon
+
+    - name: Download dependencies
+      run: moon run dart:deps
+
+    - name: Run analyzer
+      run: moon run dart:lint
+
+    - name: Run tests
+      run: moon run dart:test
+
+    - name: Check publish readiness
+      run: moon run dart:build

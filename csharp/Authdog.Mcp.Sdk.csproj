@@ -32,6 +32,13 @@
   <ItemGroup>
     <Compile Remove="Tests/**" />
     <None Remove="Tests/**" />
+    <!-- Separate projects that live in subfolders: never part of the core package. -->
+    <Compile Remove="Authdog.Mcp.Sdk.AspNetCore/**" />
+    <None Remove="Authdog.Mcp.Sdk.AspNetCore/**" />
+    <Compile Remove="Authdog.Mcp.Sdk.AspNetCore.Tests/**" />
+    <None Remove="Authdog.Mcp.Sdk.AspNetCore.Tests/**" />
+    <EmbeddedResource Remove="Authdog.Mcp.Sdk.AspNetCore/**" />
+    <EmbeddedResource Remove="Authdog.Mcp.Sdk.AspNetCore.Tests/**" />
   </ItemGroup>
 
 </Project>

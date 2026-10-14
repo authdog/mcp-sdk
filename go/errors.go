@@ -1,5 +1,7 @@
 package authdogmcp
 
+import "errors"
+
 // AuthdogError represents the base error type for all Authdog MCP SDK errors
 type AuthdogError struct {
 	Message string
@@ -29,18 +31,42 @@ func (e *APIError) Error() string {
 	return e.Message
 }
 
-// Helper functions to check error types
+// InsufficientScopeError is returned by RequireScopes when the token was not
+// granted every required scope. It maps to HTTP 403.
+type InsufficientScopeError struct {
+	Message string
+	// MissingScopes are the required scopes the token lacks, in required
+	// order and deduplicated.
+	MissingScopes []string
+	// RequiredScopes are all the scopes the resource requires, deduplicated.
+	RequiredScopes []string
+}
+
+func (e *InsufficientScopeError) Error() string {
+	return e.Message
+}
+
+// IsAuthenticationError reports whether err is (or wraps) an *AuthenticationError.
 func IsAuthenticationError(err error) bool {
-	_, ok := err.(*AuthenticationError)
-	return ok
+	var target *AuthenticationError
+	return errors.As(err, &target)
 }
 
+// IsAPIError reports whether err is (or wraps) an *APIError.
 func IsAPIError(err error) bool {
-	_, ok := err.(*APIError)
-	return ok
+	var target *APIError
+	return errors.As(err, &target)
 }
 
+// IsAuthdogError reports whether err is (or wraps) an *AuthdogError.
 func IsAuthdogError(err error) bool {
-	_, ok := err.(*AuthdogError)
-	return ok
+	var target *AuthdogError
+	return errors.As(err, &target)
+}
+
+// IsInsufficientScopeError reports whether err is (or wraps) an
+// *InsufficientScopeError.
+func IsInsufficientScopeError(err error) bool {
+	var target *InsufficientScopeError
+	return errors.As(err, &target)
 }

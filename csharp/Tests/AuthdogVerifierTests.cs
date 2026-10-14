@@ -100,7 +100,7 @@ namespace Authdog.Mcp.Sdk.Tests
             result.Username.Should().Be("jdoe");
             result.Email.Should().Be("jane@example.com");
             result.Scopes.Should().BeEmpty();
-            result.User.DisplayName.Should().Be("Jane Doe");
+            result.User!.DisplayName.Should().Be("Jane Doe");
             result.ExpiresAt.Should().NotBeNull();
             result.ExpiresAt!.Value.Should().BeCloseTo(before.AddSeconds(3600), TimeSpan.FromSeconds(5));
         }

@@ -85,7 +85,7 @@ class AuthdogVerifierTest {
         assertEquals("test@example.com", info.email)
         assertTrue(info.scopes.isEmpty())
         assertNotNull(info.expiresAt)
-        assertEquals("user123", info.user.id)
+        assertEquals("user123", info.user!!.id)
     }
 
     @Test

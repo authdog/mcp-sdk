@@ -83,32 +83,86 @@ identity record:
 
 ## Wiring into an MCP server's auth
 
-Use the verifier inside your transport's authorization hook. Extract the bearer
-token from the incoming request, verify it, and reject the connection on failure:
+The official MCP Swift SDK (`modelcontextprotocol/swift-sdk`, pinned 0.12.1) has no
+built-in token verification. Its HTTP server transports
+(`StatelessHTTPServerTransport`, `StatefulHTTPServerTransport`) are framework-neutral:
+you pass them an `HTTPRequest` and send back the `HTTPResponse`. They run a
+*synchronous* `HTTPRequestValidator` pipeline (and a `BearerTokenValidator` whose
+token check is a synchronous closure), which cannot await the verifier's network
+calls. So the adapter runs first, async, and short-circuits with the SDK's own
+`HTTPResponse`; it does not replace the SDK's validators or transport.
 
 ```swift
 import AuthdogMCP
+import AuthdogMCPOfficialSDK   // brings AuthdogMCPServerAdapter and MCP
+import MCP
 
-let verifier = AuthdogVerifier(
-    config: AuthdogVerifierConfig(baseURL: "https://api.authdog.com")
-)
+let authenticator = AuthdogBearerAuthenticator(
+    verifier: AuthdogVerifier(config: AuthdogVerifierConfig(baseURL: "https://api.authdog.com")),
+    options: AuthdogBearerOptions(
+        requiredScopes: ["mcp:tools"],
+        resourceMetadataURL: "https://mcp.example.com/.well-known/oauth-protected-resource"))
 
-/// Authenticate an incoming MCP request's `Authorization` header.
-/// Returns the verified identity, or throws to reject the request.
-func authenticate(authorizationHeader: String?) async throws -> AuthInfo {
-    guard let header = authorizationHeader,
-          header.hasPrefix("Bearer ") else {
-        throw AuthdogError.authentication("Missing bearer token")
-    }
-    let token = String(header.dropFirst("Bearer ".count))
+let transport = StatelessHTTPServerTransport()
+try await server.start(transport: transport)
 
-    // Throws AuthdogError.authentication (401) or AuthdogError.api (other).
-    let auth = try await verifier.verifyToken(token)
+// In your HTTP framework's handler (Vapor, Hummingbird, NIO, ...):
+let response = await authenticator.handle(httpRequest) { await transport.handleRequest($0) }
+// Authenticated requests reach the transport; others get 401/403/503 with
+// WWW-Authenticate set. Send `response` back in your framework's type.
+```
 
-    // Attach `auth` to your per-connection context so tools can read
-    // auth.subject / auth.scopes when handling requests.
-    return auth
-}
+Targets: `AuthdogMCP` (core, no MCP or server dependency),
+`AuthdogMCPServerAdapter` (neutral: `AuthdogBearerAuthenticator.authenticate(authorizationHeader:)`
+returns `.authenticated(AuthdogIdentity)` or `.rejected(AuthResponse)`; use it from any
+framework's middleware, no official SDK needed) and `AuthdogMCPOfficialSDK` (the
+bridge to the SDK's `HTTPRequest`/`HTTPResponse`, depends on `MCP`). No server
+framework is a dependency.
+
+Error mapping: missing or malformed `Authorization` header is 401 `Bearer`; a rejected
+token is 401 `error="invalid_token"`; a missing scope is 403
+`error="insufficient_scope"` with `scope`; a verification that could not be completed is
+503 with no challenge. `resource_metadata` is added when configured. The identity has
+token, subject, client id (`client_id`, else `azp`, else subject), scopes, expiry,
+username and email. Tokens never appear in responses.
+
+## Local JWT verification and more
+
+With an `issuer`, JWT-shaped tokens are verified locally against the issuer's
+JWKS (RS256, ES256, EdDSA; `none` and HMAC are never accepted). A token that fails
+local verification is rejected and never retried against userinfo.
+
+```swift
+let verifier = AuthdogVerifier(config: AuthdogVerifierConfig(
+    baseURL: "https://api.authdog.com",
+    mode: .auto,                       // .userinfo | .jwt | .auto
+    issuer: "https://auth.example.com/oidc/env1",
+    audience: "https://mcp.example.com",
+    maxRetries: 2,                     // timeouts, 502, 503, 504 only
+    userinfoCacheSeconds: 30,
+    introspection: IntrospectionConfig(clientId: "id", clientSecret: "secret")
+))
+
+let auth = try await verifier.verifyToken(token)
+try requireScopes(auth, ["read"])      // throws AuthdogError.insufficientScope
+```
+
+On a locally verified or introspected token `AuthInfo.user` is `nil` and
+`AuthInfo.claims` holds the claims. Defaults: clock skew 60 s, JWKS cache 300 s,
+JWKS cooldown 30 s, retries off, userinfo cache off.
+
+### Challenges and resource metadata
+
+```swift
+let challenge = buildChallenge(kind: .invalidToken,
+                               resourceMetadataURL: "https://mcp.example.com/.well-known/oauth-protected-resource")
+// challenge.status == 401, challenge.header == "Bearer error=\"invalid_token\", resource_metadata=\"...\""
+
+let response = challengeForError(error)   // 401 / 403 / 503 (no challenge for API errors)
+let metadata = try buildProtectedResourceMetadata(
+    resource: "https://mcp.example.com",
+    authorizationServers: ["https://auth.example.com/oidc/env1"])
+let json = metadata.json()                 // RFC 9728 document, key order fixed
 ```
 
 ## Building and Testing

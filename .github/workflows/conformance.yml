@@ -1,0 +1,32 @@
+name: Conformance Vectors
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'conformance/**'
+      - '.github/workflows/conformance.yml'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'conformance/**'
+      - '.github/workflows/conformance.yml'
+
+jobs:
+  validate:
+    name: Validate vector files
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.11'
+
+    - name: Validate vectors against the schema
+      run: |
+        pip install jsonschema
+        python conformance/validate.py

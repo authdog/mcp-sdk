@@ -29,3 +29,20 @@ class ApiException extends AuthdogException {
   /// Creates an [ApiException] with a human-readable [message].
   ApiException(super.message);
 }
+
+/// Raised when a verified token lacks scopes a caller requires (maps to
+/// HTTP 403).
+class InsufficientScopeException extends AuthdogException {
+  /// Creates an [InsufficientScopeException].
+  ///
+  /// [missingScopes] are the required scopes that were not granted, in the
+  /// order they were required; [requiredScopes] is every required scope.
+  InsufficientScopeException(this.missingScopes, this.requiredScopes)
+      : super('Insufficient scope: missing ${missingScopes.join(' ')}');
+
+  /// Scopes that were required but not granted, in required order.
+  final List<String> missingScopes;
+
+  /// Every scope that was required (deduplicated, in required order).
+  final List<String> requiredScopes;
+}

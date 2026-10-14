@@ -67,4 +67,16 @@
         <Method name="verifyToken"/>
         <Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/>
     </Match>
+
+    <!-- Immutable configuration and result objects (lists are unmodifiable) -->
+    <Match>
+        <Class name="~com\.authdog\.mcp\.(AuthdogVerifierOptions(\$Builder)?|ProtectedResourceMetadata)"/>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+
+    <!-- Existing public API: AuthInfo.getUsername vs User.getUserName -->
+    <Match>
+        <Class name="com.authdog.mcp.AuthInfo"/>
+        <Bug pattern="NM_CONFUSING"/>
+    </Match>
 </FindBugsFilter>

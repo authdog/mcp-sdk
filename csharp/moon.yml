@@ -4,9 +4,13 @@ fileGroups:
   sources:
     - '**/*.cs'
     - '!Tests/**/*'
+    - '!Authdog.Mcp.Sdk.AspNetCore.Tests/**/*'
+    - '!**/obj/**'
+    - '!**/bin/**'
     - '!**/*Test*.cs'
   tests:
     - 'Tests/**/*'
+    - 'Authdog.Mcp.Sdk.AspNetCore.Tests/**/*'
     - '**/*Test*.cs'
   configs:
     - '**/*.csproj'
@@ -49,6 +53,8 @@ tasks:
     outputs:
       - 'bin/Release/'
       - 'Tests/bin/Release/'
+      - 'Authdog.Mcp.Sdk.AspNetCore/bin/Release/'
+      - 'Authdog.Mcp.Sdk.AspNetCore.Tests/bin/Release/'
 
   package:
     command: 'dotnet pack --no-build --configuration Release --output ./nupkg'

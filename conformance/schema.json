@@ -1,0 +1,396 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Authdog MCP SDK conformance vector file",
+  "type": "object",
+  "required": [
+    "suite",
+    "vectors"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "suite": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "description": {
+      "type": "string"
+    },
+    "vectors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/vector"
+      }
+    }
+  },
+  "$defs": {
+    "vector": {
+      "type": "object",
+      "required": [
+        "id",
+        "description",
+        "upstream"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "description": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string",
+          "description": "Bearer token passed to the verifier. Always a fake value."
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "baseUrlSuffix": {
+              "type": "string",
+              "description": "Appended to the stub server URL, e.g. \"/\" or \"///\"."
+            },
+            "timeoutMs": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "mode": {
+              "enum": [
+                "jwt",
+                "userinfo",
+                "auto"
+              ]
+            },
+            "issuer": {
+              "type": "string"
+            },
+            "audience": {
+              "type": "string"
+            },
+            "jwksUri": {
+              "type": "string",
+              "description": "May contain {{base}}, replaced by the stub server URL."
+            },
+            "nowEpoch": {
+              "type": "integer",
+              "description": "Pinned clock (seconds since epoch) the verifier must use."
+            },
+            "clockSkewSeconds": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxRetries": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "retryBaseDelayMs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "jwksCacheSeconds": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "jwksCooldownSeconds": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "userinfoCacheSeconds": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "introspection": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "clientId",
+                "clientSecret"
+              ],
+              "properties": {
+                "endpoint": {
+                  "type": "string"
+                },
+                "clientId": {
+                  "type": "string"
+                },
+                "clientSecret": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "upstream": {
+          "type": "object",
+          "description": "What the stub userinfo endpoint does. Omitted when no request is expected.",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 599
+            },
+            "body": {
+              "description": "JSON value (object, array, ...) serialized as the response body.",
+              "not": {
+                "type": "null"
+              }
+            },
+            "rawBody": {
+              "type": "string",
+              "description": "Sent verbatim instead of body (for malformed payloads)."
+            },
+            "delayMs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "drop": {
+              "type": "boolean",
+              "description": "Destroy the connection without a response."
+            },
+            "routes": {
+              "type": "object",
+              "description": "Per-path stub responses, keyed by request path. Used by the jwt tier.",
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "type": "integer"
+                  },
+                  "body": {
+                    "not": {
+                      "type": "null"
+                    }
+                  },
+                  "rawBody": {
+                    "type": "string"
+                  },
+                  "requireAuthorization": {
+                    "type": "string",
+                    "description": "Exact Authorization header the stub requires; otherwise it answers 401."
+                  },
+                  "sequence": {
+                    "type": "array",
+                    "minItems": 1,
+                    "description": "Responses consumed in order, the last one repeats.",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "status": {
+                          "type": "integer"
+                        },
+                        "body": {
+                          "not": {
+                            "type": "null"
+                          }
+                        },
+                        "rawBody": {
+                          "type": "string"
+                        },
+                        "delayMs": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  },
+                  "delayMs": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "requireBody": {
+                    "type": "string",
+                    "description": "Exact request body the stub requires; otherwise it answers 400."
+                  },
+                  "requireMethod": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "expect": {
+          "type": "object",
+          "required": [
+            "outcome"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "outcome": {
+              "enum": [
+                "ok",
+                "authentication_error",
+                "api_error"
+              ]
+            },
+            "requests": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many requests the stub must have received."
+            },
+            "request": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "method": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "authorization": {
+                  "type": "string"
+                }
+              }
+            },
+            "authInfo": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "subject": {
+                  "type": "string"
+                },
+                "username": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "scopes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "hasExpiresAt": {
+                  "type": "boolean"
+                },
+                "expiresInSecondsApprox": {
+                  "type": "integer",
+                  "description": "expiresAt - now, within a 5 second tolerance."
+                },
+                "expiresAtEpoch": {
+                  "type": "integer",
+                  "description": "Exact expiresAt in epoch seconds (jwt tier; clock is pinned)."
+                }
+              }
+            },
+            "messageMustNotContainToken": {
+              "type": "boolean",
+              "default": true
+            },
+            "requestsTo": {
+              "type": "object",
+              "description": "Expected request count per path.",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "concurrent": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Fire this many verifications of `token` at once, all must produce the expected outcome."
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Sequential verifications. Each step may advance the pinned clock first. The top-level expect.requestsTo applies after the last step.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "expect"
+            ],
+            "properties": {
+              "token": {
+                "type": "string"
+              },
+              "advanceSeconds": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "expect": {
+                "$ref": "#/$defs/stepExpect"
+              }
+            }
+          }
+        },
+        "expectAfter": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Assertions after the last step (or after all concurrent verifications).",
+          "properties": {
+            "requestsTo": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "stepExpect": {
+      "type": "object",
+      "required": [
+        "outcome"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {
+          "enum": [
+            "ok",
+            "authentication_error",
+            "api_error"
+          ]
+        },
+        "authInfo": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "subject": {
+              "type": "string"
+            },
+            "username": {
+              "type": "string"
+            },
+            "email": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "scopes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "hasExpiresAt": {
+              "type": "boolean"
+            },
+            "expiresInSecondsApprox": {
+              "type": "integer",
+              "description": "expiresAt - now, within a 5 second tolerance."
+            },
+            "expiresAtEpoch": {
+              "type": "integer",
+              "description": "Exact expiresAt in epoch seconds (jwt tier; clock is pinned)."
+            }
+          }
+        }
+      }
+    }
+  }
+}

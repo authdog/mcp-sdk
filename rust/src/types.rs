@@ -4,27 +4,32 @@ use serde::{Deserialize, Serialize};
 /// User information response from the /v1/userinfo endpoint
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UserInfoResponse {
+    #[serde(default)]
     pub meta: Meta,
+    #[serde(default)]
     pub session: Session,
     pub user: User,
 }
 
 /// Metadata in the response
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Meta {
     pub code: i32,
     pub message: String,
 }
 
 /// Session information
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Session {
     #[serde(rename = "remainingSeconds")]
     pub remaining_seconds: i64,
 }
 
 /// User information
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
 pub struct User {
     pub id: String,
     #[serde(rename = "externalId")]
@@ -62,7 +67,8 @@ pub struct User {
 }
 
 /// User name information
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Names {
     pub id: String,
     pub formatted: Option<String>,
@@ -79,7 +85,8 @@ pub struct Names {
 }
 
 /// User photo
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Photo {
     pub id: String,
     pub value: String,
@@ -88,7 +95,8 @@ pub struct Photo {
 }
 
 /// User email
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Email {
     pub id: String,
     pub value: String,
@@ -97,7 +105,8 @@ pub struct Email {
 }
 
 /// Email verification status
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Verification {
     pub id: String,
     pub email: String,
@@ -117,22 +126,41 @@ pub struct ErrorResponse {
 /// Verified identity returned by [`crate::verifier::AuthdogVerifier::verify_token`].
 ///
 /// This is the MCP-facing shape: the fields an MCP server needs to authorize a
-/// request, derived from the raw [`UserInfoResponse`].
+/// request. It is derived from the userinfo payload, from the claims of a
+/// locally verified JWT, or from an introspection response.
 #[derive(Debug, Clone)]
 pub struct AuthInfo {
     /// The bearer access token that was verified.
     pub token: String,
-    /// Stable subject identifier (maps from `user.id`).
+    /// Stable subject identifier (`user.id`, or the `sub` claim).
     pub subject: String,
-    /// Human-readable username (maps from `user.userName`).
+    /// Human-readable username (`user.userName`; for tokens
+    /// `preferred_username`, else `username`, else `sub`).
     pub username: String,
-    /// Primary email address, if the user has one (first `user.emails[].value`).
+    /// Primary email address, if any.
     pub email: Option<String>,
-    /// OAuth-style scopes. The userinfo endpoint does not yet expose scopes,
-    /// so this is currently always empty.
+    /// OAuth-style scopes. Always empty on the userinfo path; populated from
+    /// the `scope` or `scp` claim for JWTs and introspection.
     pub scopes: Vec<String>,
-    /// Absolute expiry time, derived from `session.remainingSeconds`.
+    /// Absolute expiry time (token `exp`, or derived from
+    /// `session.remainingSeconds`).
     pub expires_at: Option<DateTime<Utc>>,
-    /// The full raw user object from the userinfo response.
-    pub user: User,
+    /// The raw user object from the userinfo response. `None` for locally
+    /// verified or introspected tokens (pre-1.0 breaking change: this was a
+    /// plain `User`).
+    pub user: Option<User>,
+    /// The verified JWT claims or the introspection response. `None` on the
+    /// userinfo path.
+    pub claims: Option<serde_json::Map<String, serde_json::Value>>,
+}
+
+impl AuthInfo {
+    /// Fail with an insufficient-scope error unless every scope in `required`
+    /// was granted. See [`crate::require_scopes`].
+    pub fn require_scopes<R: AsRef<str>>(
+        &self,
+        required: &[R],
+    ) -> Result<(), crate::errors::AuthdogError> {
+        crate::scopes::require_scopes(&self.scopes, required)
+    }
 }

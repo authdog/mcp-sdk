@@ -1,0 +1,407 @@
+{
+  "suite": "userinfo",
+  "description": "Behavior of verifying a bearer token against GET /v1/userinfo.",
+  "vectors": [
+    {
+      "id": "valid-token",
+      "description": "200 with user maps to AuthInfo",
+      "token": "fake-token-abc",
+      "upstream": {
+        "status": 200,
+        "body": {
+          "meta": {
+            "code": 200,
+            "message": "Success"
+          },
+          "session": {
+            "remainingSeconds": 3600
+          },
+          "user": {
+            "id": "user-123",
+            "userName": "jdoe",
+            "displayName": "Jane Doe",
+            "emails": [
+              {
+                "value": "jane@example.com",
+                "type": null
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "outcome": "ok",
+        "requests": 1,
+        "request": {
+          "method": "GET",
+          "path": "/v1/userinfo",
+          "authorization": "Bearer fake-token-abc"
+        },
+        "authInfo": {
+          "subject": "user-123",
+          "username": "jdoe",
+          "email": "jane@example.com",
+          "scopes": [],
+          "hasExpiresAt": true,
+          "expiresInSecondsApprox": 3600
+        }
+      }
+    },
+    {
+      "id": "valid-no-email",
+      "description": "user without emails yields null email",
+      "token": "fake-token-abc",
+      "upstream": {
+        "status": 200,
+        "body": {
+          "meta": {
+            "code": 200,
+            "message": "Success"
+          },
+          "session": {
+            "remainingSeconds": 3600
+          },
+          "user": {
+            "id": "user-123",
+            "userName": "jdoe",
+            "displayName": "Jane Doe",
+            "emails": []
+          }
+        }
+      },
+      "expect": {
+        "outcome": "ok",
+        "requests": 1,
+        "authInfo": {
+          "subject": "user-123",
+          "username": "jdoe",
+          "email": null,
+          "scopes": [],
+          "hasExpiresAt": true
+        }
+      }
+    },
+    {
+      "id": "valid-no-session",
+      "description": "missing session yields null expiresAt",
+      "token": "fake-token-abc",
+      "upstream": {
+        "status": 200,
+        "body": {
+          "meta": {
+            "code": 200,
+            "message": "Success"
+          },
+          "user": {
+            "id": "user-123",
+            "userName": "jdoe",
+            "displayName": "Jane Doe",
+            "emails": [
+              {
+                "value": "jane@example.com",
+                "type": null
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "outcome": "ok",
+        "requests": 1,
+        "authInfo": {
+          "subject": "user-123",
+          "username": "jdoe",
+          "email": "jane@example.com",
+          "scopes": [],
+          "hasExpiresAt": false
+        }
+      }
+    },
+    {
+      "id": "valid-expired-session",
+      "description": "remainingSeconds of 0 yields null expiresAt",
+      "token": "fake-token-abc",
+      "upstream": {
+        "status": 200,
+        "body": {
+          "meta": {
+            "code": 200,
+            "message": "Success"
+          },
+          "session": {
+            "remainingSeconds": 0
+          },
+          "user": {
+            "id": "user-123",
+            "userName": "jdoe",
+            "displayName": "Jane Doe",
+            "emails": [
+              {
+                "value": "jane@example.com",
+                "type": null
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "outcome": "ok",
+        "requests": 1,
+        "authInfo": {
+          "subject": "user-123",
+          "username": "jdoe",
+          "email": "jane@example.com",
+          "scopes": [],
+          "hasExpiresAt": false
+        }
+      }
+    },
+    {
+      "id": "trailing-slash-base-url",
+      "description": "trailing slashes on the base URL do not double the path",
+      "token": "fake-token-abc",
+      "config": {
+        "baseUrlSuffix": "///"
+      },
+      "upstream": {
+        "status": 200,
+        "body": {
+          "meta": {
+            "code": 200,
+            "message": "Success"
+          },
+          "session": {
+            "remainingSeconds": 3600
+          },
+          "user": {
+            "id": "user-123",
+            "userName": "jdoe",
+            "displayName": "Jane Doe",
+            "emails": [
+              {
+                "value": "jane@example.com",
+                "type": null
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "outcome": "ok",
+        "requests": 1,
+        "request": {
+          "method": "GET",
+          "path": "/v1/userinfo"
+        }
+      }
+    },
+    {
+      "id": "http-401",
+      "description": "401 is an authentication error",
+      "token": "fake-token-abc",
+      "upstream": {
+        "status": 401,
+        "body": {
+          "meta": {
+            "code": 401,
+            "message": "Unauthorized"
+          }
+        }
+      },
+      "expect": {
+        "outcome": "authentication_error",
+        "requests": 1
+      }
+    },
+    {
+      "id": "http-403",
+      "description": "403 from userinfo is an API error, not an authentication error",
+      "token": "fake-token-abc",
+      "upstream": {
+        "status": 403,
+        "body": {
+          "meta": {
+            "code": 403
+          }
+        }
+      },
+      "expect": {
+        "outcome": "api_error",
+        "requests": 1
+      }
+    },
+    {
+      "id": "http-500",
+      "description": "500 is an API error",
+      "token": "fake-token-abc",
+      "upstream": {
+        "status": 500,
+        "rawBody": "boom"
+      },
+      "expect": {
+        "outcome": "api_error",
+        "requests": 1
+      }
+    },
+    {
+      "id": "http-503",
+      "description": "503 is an API error",
+      "token": "fake-token-abc",
+      "upstream": {
+        "status": 503,
+        "rawBody": "unavailable"
+      },
+      "expect": {
+        "outcome": "api_error",
+        "requests": 1
+      }
+    },
+    {
+      "id": "malformed-json",
+      "description": "a 200 that is not JSON fails closed",
+      "token": "fake-token-abc",
+      "upstream": {
+        "status": 200,
+        "rawBody": "{not json"
+      },
+      "expect": {
+        "outcome": "api_error",
+        "requests": 1
+      }
+    },
+    {
+      "id": "missing-user",
+      "description": "a 200 without user fails closed",
+      "token": "fake-token-abc",
+      "upstream": {
+        "status": 200,
+        "body": {
+          "meta": {
+            "code": 200,
+            "message": "Success"
+          },
+          "session": {
+            "remainingSeconds": 60
+          }
+        }
+      },
+      "expect": {
+        "outcome": "api_error",
+        "requests": 1
+      }
+    },
+    {
+      "id": "empty-user-object",
+      "description": "a 200 with an empty user object fails closed",
+      "token": "fake-token-abc",
+      "upstream": {
+        "status": 200,
+        "body": {
+          "user": {}
+        }
+      },
+      "expect": {
+        "outcome": "api_error",
+        "requests": 1
+      }
+    },
+    {
+      "id": "user-without-id",
+      "description": "a user without an id fails closed",
+      "token": "fake-token-abc",
+      "upstream": {
+        "status": 200,
+        "body": {
+          "user": {
+            "userName": "jdoe"
+          }
+        }
+      },
+      "expect": {
+        "outcome": "api_error",
+        "requests": 1
+      }
+    },
+    {
+      "id": "connection-dropped",
+      "description": "a dropped connection is an API error (transport-level retries by the HTTP client are allowed)",
+      "token": "fake-token-abc",
+      "upstream": {
+        "drop": true
+      },
+      "expect": {
+        "outcome": "api_error"
+      }
+    },
+    {
+      "id": "upstream-timeout",
+      "description": "a response slower than the timeout is an API error",
+      "token": "fake-token-abc",
+      "config": {
+        "timeoutMs": 150
+      },
+      "upstream": {
+        "status": 200,
+        "body": {
+          "meta": {
+            "code": 200,
+            "message": "Success"
+          },
+          "session": {
+            "remainingSeconds": 3600
+          },
+          "user": {
+            "id": "user-123",
+            "userName": "jdoe",
+            "displayName": "Jane Doe",
+            "emails": [
+              {
+                "value": "jane@example.com",
+                "type": null
+              }
+            ]
+          }
+        },
+        "delayMs": 600
+      },
+      "expect": {
+        "outcome": "api_error",
+        "requests": 1
+      }
+    },
+    {
+      "id": "empty-token",
+      "description": "empty token is rejected without a request",
+      "token": "",
+      "upstream": {},
+      "expect": {
+        "outcome": "authentication_error",
+        "requests": 0
+      }
+    },
+    {
+      "id": "whitespace-token",
+      "description": "whitespace-only token is rejected without a request",
+      "token": "   ",
+      "upstream": {},
+      "expect": {
+        "outcome": "authentication_error",
+        "requests": 0
+      }
+    },
+    {
+      "id": "token-not-echoed",
+      "description": "error text never contains the bearer token",
+      "token": "fake-secret-token-xyz",
+      "upstream": {
+        "status": 500,
+        "rawBody": "upstream failure"
+      },
+      "expect": {
+        "outcome": "api_error",
+        "requests": 1,
+        "messageMustNotContainToken": true
+      }
+    }
+  ]
+}

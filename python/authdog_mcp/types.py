@@ -37,4 +37,17 @@ class AuthInfo:
     email: Optional[str]
     scopes: List[str] = field(default_factory=list)
     expires_at: Optional[datetime] = None
-    user: Dict[str, Any] = field(default_factory=dict)
+    user: Optional[Dict[str, Any]] = None
+    claims: Optional[Dict[str, Any]] = None
+
+
+@dataclass
+class IntrospectionConfig:
+    """Opt-in RFC 7662 introspection settings.
+
+    ``endpoint`` defaults to ``{issuer}/introspect``.
+    """
+
+    client_id: str
+    client_secret: str
+    endpoint: Optional[str] = None

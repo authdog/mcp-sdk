@@ -1,0 +1,334 @@
+{
+  "suite": "pure",
+  "description": "Pure functions: scope guard, challenge header builder, RFC 9728 metadata builder.",
+  "vectors": [
+    {
+      "id": "scopes-all-present",
+      "description": "all required scopes granted",
+      "op": "requireScopes",
+      "input": {
+        "granted": [
+          "read",
+          "write"
+        ],
+        "required": [
+          "read"
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "scopes-none-required",
+      "description": "no required scopes always passes",
+      "op": "requireScopes",
+      "input": {
+        "granted": [],
+        "required": []
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "id": "scopes-missing-one",
+      "description": "one missing scope is reported",
+      "op": "requireScopes",
+      "input": {
+        "granted": [
+          "read"
+        ],
+        "required": [
+          "read",
+          "write"
+        ]
+      },
+      "expect": {
+        "error": "insufficient_scope",
+        "missing": [
+          "write"
+        ]
+      }
+    },
+    {
+      "id": "scopes-missing-all",
+      "description": "all missing, in required order",
+      "op": "requireScopes",
+      "input": {
+        "granted": [],
+        "required": [
+          "b",
+          "a"
+        ]
+      },
+      "expect": {
+        "error": "insufficient_scope",
+        "missing": [
+          "b",
+          "a"
+        ]
+      }
+    },
+    {
+      "id": "scopes-duplicates-deduped",
+      "description": "duplicate required scopes are reported once",
+      "op": "requireScopes",
+      "input": {
+        "granted": [],
+        "required": [
+          "a",
+          "a",
+          "b"
+        ]
+      },
+      "expect": {
+        "error": "insufficient_scope",
+        "missing": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "scopes-case-sensitive",
+      "description": "scope comparison is case sensitive",
+      "op": "requireScopes",
+      "input": {
+        "granted": [
+          "Read"
+        ],
+        "required": [
+          "read"
+        ]
+      },
+      "expect": {
+        "error": "insufficient_scope",
+        "missing": [
+          "read"
+        ]
+      }
+    },
+    {
+      "id": "scopes-no-prefix-match",
+      "description": "a longer granted scope does not satisfy a shorter one",
+      "op": "requireScopes",
+      "input": {
+        "granted": [
+          "read:all"
+        ],
+        "required": [
+          "read"
+        ]
+      },
+      "expect": {
+        "error": "insufficient_scope",
+        "missing": [
+          "read"
+        ]
+      }
+    },
+    {
+      "id": "challenge-missing-token",
+      "description": "no credentials: bare Bearer challenge with metadata",
+      "op": "challenge",
+      "input": {
+        "kind": "missing_token",
+        "resourceMetadataUrl": "https://mcp.example.test/.well-known/oauth-protected-resource"
+      },
+      "expect": {
+        "status": 401,
+        "header": "Bearer resource_metadata=\"https://mcp.example.test/.well-known/oauth-protected-resource\""
+      }
+    },
+    {
+      "id": "challenge-missing-token-no-metadata",
+      "description": "no credentials and no metadata URL",
+      "op": "challenge",
+      "input": {
+        "kind": "missing_token"
+      },
+      "expect": {
+        "status": 401,
+        "header": "Bearer"
+      }
+    },
+    {
+      "id": "challenge-invalid-token",
+      "description": "rejected token",
+      "op": "challenge",
+      "input": {
+        "kind": "invalid_token",
+        "resourceMetadataUrl": "https://mcp.example.test/.well-known/oauth-protected-resource"
+      },
+      "expect": {
+        "status": 401,
+        "header": "Bearer error=\"invalid_token\", resource_metadata=\"https://mcp.example.test/.well-known/oauth-protected-resource\""
+      }
+    },
+    {
+      "id": "challenge-invalid-token-no-metadata",
+      "description": "rejected token without metadata URL",
+      "op": "challenge",
+      "input": {
+        "kind": "invalid_token"
+      },
+      "expect": {
+        "status": 401,
+        "header": "Bearer error=\"invalid_token\""
+      }
+    },
+    {
+      "id": "challenge-insufficient-scope",
+      "description": "insufficient scope names the required scopes",
+      "op": "challenge",
+      "input": {
+        "kind": "insufficient_scope",
+        "scopes": [
+          "read",
+          "write"
+        ],
+        "resourceMetadataUrl": "https://mcp.example.test/.well-known/oauth-protected-resource"
+      },
+      "expect": {
+        "status": 403,
+        "header": "Bearer error=\"insufficient_scope\", scope=\"read write\", resource_metadata=\"https://mcp.example.test/.well-known/oauth-protected-resource\""
+      }
+    },
+    {
+      "id": "challenge-insufficient-scope-no-scopes",
+      "description": "insufficient scope with no scope list omits scope",
+      "op": "challenge",
+      "input": {
+        "kind": "insufficient_scope"
+      },
+      "expect": {
+        "status": 403,
+        "header": "Bearer error=\"insufficient_scope\""
+      }
+    },
+    {
+      "id": "challenge-escapes-quotes",
+      "description": "quotes and backslashes in values are escaped",
+      "op": "challenge",
+      "input": {
+        "kind": "invalid_token",
+        "resourceMetadataUrl": "https://x.test/a\"b\\c"
+      },
+      "expect": {
+        "status": 401,
+        "header": "Bearer error=\"invalid_token\", resource_metadata=\"https://x.test/a\\\"b\\\\c\""
+      }
+    },
+    {
+      "id": "challenge-unknown-kind",
+      "description": "an unknown kind is an invalid argument",
+      "op": "challenge",
+      "input": {
+        "kind": "nope"
+      },
+      "expect": {
+        "error": "invalid_argument"
+      }
+    },
+    {
+      "id": "metadata-full",
+      "description": "RFC 9728 document with issuer, scopes and name",
+      "op": "resourceMetadata",
+      "input": {
+        "resource": "https://mcp.example.test",
+        "authorizationServers": [
+          "https://auth.example.test/oidc/env1"
+        ],
+        "scopesSupported": [
+          "read",
+          "write"
+        ],
+        "resourceName": "Example MCP"
+      },
+      "expect": {
+        "document": {
+          "resource": "https://mcp.example.test",
+          "authorization_servers": [
+            "https://auth.example.test/oidc/env1"
+          ],
+          "scopes_supported": [
+            "read",
+            "write"
+          ],
+          "bearer_methods_supported": [
+            "header"
+          ],
+          "resource_name": "Example MCP"
+        }
+      }
+    },
+    {
+      "id": "metadata-minimal",
+      "description": "only the resource is required",
+      "op": "resourceMetadata",
+      "input": {
+        "resource": "https://mcp.example.test",
+        "authorizationServers": [
+          "https://auth.example.test/oidc/env1"
+        ]
+      },
+      "expect": {
+        "document": {
+          "resource": "https://mcp.example.test",
+          "authorization_servers": [
+            "https://auth.example.test/oidc/env1"
+          ],
+          "bearer_methods_supported": [
+            "header"
+          ]
+        }
+      }
+    },
+    {
+      "id": "metadata-no-issuer-omits-authorization-servers",
+      "description": "with no issuer, authorization_servers is omitted rather than empty",
+      "op": "resourceMetadata",
+      "input": {
+        "resource": "https://mcp.example.test"
+      },
+      "expect": {
+        "document": {
+          "resource": "https://mcp.example.test",
+          "bearer_methods_supported": [
+            "header"
+          ]
+        }
+      }
+    },
+    {
+      "id": "metadata-empty-lists-omitted",
+      "description": "empty lists are omitted",
+      "op": "resourceMetadata",
+      "input": {
+        "resource": "https://mcp.example.test",
+        "authorizationServers": [],
+        "scopesSupported": []
+      },
+      "expect": {
+        "document": {
+          "resource": "https://mcp.example.test",
+          "bearer_methods_supported": [
+            "header"
+          ]
+        }
+      }
+    },
+    {
+      "id": "metadata-blank-resource",
+      "description": "a blank resource is an invalid argument",
+      "op": "resourceMetadata",
+      "input": {
+        "resource": "  "
+      },
+      "expect": {
+        "error": "invalid_argument"
+      }
+    }
+  ]
+}

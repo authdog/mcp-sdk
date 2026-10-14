@@ -14,6 +14,8 @@ repositories {
 dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3")
+    // JOSE: JWK parsing and RSA/ECDSA signature verification (see README, "Local JWT verification")
+    implementation("com.nimbusds:nimbus-jose-jwt:9.37.3")
 
     testImplementation("org.jetbrains.kotlin:kotlin-test")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")

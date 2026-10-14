@@ -45,45 +45,47 @@ try {
 ### Wiring into an MCP server's bearer auth
 
 The MCP TypeScript SDK (`@modelcontextprotocol/sdk`) protects HTTP transports
-with `requireBearerAuth`, which delegates token validation to a `TokenVerifier`.
-`AuthdogVerifier.verifyToken` returns an `AuthInfo` whose `token`, `scopes`, and
-`expiresAt` fields map directly onto MCP's `AuthInfo`, so you can adapt it in a
-few lines:
+with `requireBearerAuth`, which delegates token validation to an
+`OAuthTokenVerifier`. `createMcpTokenVerifier` (from `@authdog/mcp-sdk/mcp`)
+adapts an `AuthdogVerifier` to that interface:
 
 ```typescript
 import express from 'express';
 import { requireBearerAuth } from '@modelcontextprotocol/sdk/server/auth/middleware/bearerAuth.js';
-import type { OAuthTokenVerifier } from '@modelcontextprotocol/sdk/server/auth/provider.js';
-import type { AuthInfo as McpAuthInfo } from '@modelcontextprotocol/sdk/server/auth/types.js';
 import { AuthdogVerifier } from '@authdog/mcp-sdk';
+import { createMcpTokenVerifier } from '@authdog/mcp-sdk/mcp';
 
-const authdog = new AuthdogVerifier({ baseUrl: 'https://api.authdog.com' });
-
-// Adapt the Authdog verifier to MCP's TokenVerifier interface
-const verifier: OAuthTokenVerifier = {
-  async verifyAccessToken(token: string): Promise<McpAuthInfo> {
-    const info = await authdog.verifyToken(token);
-    return {
-      token: info.token,
-      clientId: info.subject,
-      scopes: info.scopes,
-      expiresAt: info.expiresAt
-        ? Math.floor(info.expiresAt.getTime() / 1000) // MCP expects epoch seconds
-        : undefined,
-      extra: { username: info.username, email: info.email },
-    };
-  },
-};
+const authdog = new AuthdogVerifier({
+  baseUrl: 'https://api.authdog.com',
+  issuer: 'https://api.authdog.com/oidc/<environmentId>',
+  audience: 'https://mcp.example.com',
+});
 
 const app = express();
 
 // Protect your MCP HTTP endpoint with Authdog-backed bearer auth
-app.use('/mcp', requireBearerAuth({ verifier }));
+app.use(
+  '/mcp',
+  requireBearerAuth({
+    verifier: createMcpTokenVerifier(authdog, { resource: 'https://mcp.example.com' }),
+    requiredScopes: ['tools:call'],
+    resourceMetadataUrl: 'https://mcp.example.com/.well-known/oauth-protected-resource',
+    expectedResource: 'https://mcp.example.com',
+  }),
+);
 ```
 
-When the token is missing, invalid, or expired, `verifyToken` throws an
-`AuthenticationError`, which `requireBearerAuth` surfaces to the client as an
-HTTP 401.
+The adapter translates errors into the MCP SDK's own types, which is what makes
+`requireBearerAuth` answer correctly: a rejected token is an HTTP 401 with a
+`WWW-Authenticate` challenge, an insufficient scope is a 403, and a
+verification that could not be completed (an `APIError`) is a 500, since the
+MCP middleware has no 503. A raw `AuthdogVerifier` error that is not translated
+would be reported as a 500 for every failure. `requireBearerAuth` also rejects
+tokens that carry no expiry, so a userinfo or introspection result without one
+is answered with a 401.
+
+`@modelcontextprotocol/sdk` (1.32 or newer) is an optional peer dependency,
+needed only for `@authdog/mcp-sdk/mcp`.
 
 ## API Reference
 
@@ -99,6 +101,8 @@ new AuthdogVerifier(config: AuthdogVerifierConfig)
 - `baseUrl` (string): The base URL of the Authdog API. Required; trailing
   slashes are stripped automatically. Throws `TypeError` if missing or blank.
 - `timeout` (number, optional): Request timeout in milliseconds (default: 10000)
+- `issuer`, `audience`, `mode`, `jwksUri`, `algorithms`, `clockSkewSeconds`
+  (optional): local JWT verification, see below.
 
 #### Methods
 
@@ -120,13 +124,90 @@ interface AuthInfo {
   email: string | null;   // first user.emails[].value, or null
   scopes: string[];       // [] (userinfo does not return scopes yet)
   expiresAt: Date | null; // now + session.remainingSeconds, or null
-  user: UserInfoResponse['user'];
+  user: UserInfoResponse['user'] | null; // null when verified locally from a JWT
+  claims?: Record<string, unknown>;      // verified JWT claims (local verification only)
 }
 ```
 
 **Throws:**
 - `AuthenticationError` — when the token is invalid or expired (HTTP 401)
 - `APIError` — for other non-2xx responses or transport errors
+
+### Local JWT verification
+
+Set `issuer` to verify access tokens locally instead of calling userinfo on
+every request. The SDK fetches the issuer's OIDC discovery document and JWKS
+once, caches the keys, and checks signature, `iss`, `aud`, `exp` and `nbf`.
+Scopes come from the `scope` (or `scp`) claim.
+
+```typescript
+const verifier = new AuthdogVerifier({
+  baseUrl: "https://api.authdog.com",
+  issuer: "https://api.authdog.com/oidc/<environmentId>",
+  audience: "https://mcp.example.com", // your MCP server's resource identifier
+});
+```
+
+- `mode: "auto"` (default): JWT-shaped tokens are verified locally when
+  `issuer` is set; other tokens go through userinfo. Without `issuer` this is
+  the 0.1.0 behavior.
+- `mode: "jwt"`: local verification only; opaque tokens are rejected.
+  Requires `issuer`.
+- `mode: "userinfo"`: always call userinfo.
+- `audience`: when set, the token's `aud` must contain it. Set it in production
+  so a token issued for another resource is not accepted.
+- `algorithms`: defaults to RS256, ES256 and EdDSA. `none` and HMAC algorithms
+  are never accepted.
+- `clockSkewSeconds`: tolerance for `exp` and `nbf` (default 60).
+- `jwksUri`: skip discovery and use this JWKS URL.
+- `jwksCacheSeconds` (300), `jwksCooldownSeconds` (30): keys are cached; a
+  failed refresh keeps using the cached keys; an unknown `kid` triggers at most
+  one refresh per cooldown, so a rotated key is picked up quickly. Concurrent
+  verifications share one fetch.
+- `maxRetries` (0), `retryBaseDelayMs` (100): opt-in bounded, jittered retry for
+  timeouts, 502, 503 and 504 on discovery, JWKS and userinfo requests. A 401 is
+  never retried.
+- `userinfoCacheSeconds` (0, off): cache successful userinfo results, never past
+  the token's own expiry.
+- `introspection` (`{ endpoint?, clientId, clientSecret }`, off): RFC 7662
+  introspection for opaque tokens, using a confidential client of your Authdog
+  environment. Only used for tokens that are not JWTs, and not in `userinfo`
+  mode.
+
+### Scopes, challenges and resource metadata
+
+```typescript
+import {
+  requireScopes,
+  buildChallenge,
+  challengeForError,
+  buildProtectedResourceMetadata,
+  InsufficientScopeError,
+} from "@authdog/mcp-sdk";
+
+const auth = await verifier.verifyToken(token);
+requireScopes(auth, ["tools:call"]); // throws InsufficientScopeError
+
+// On failure, answer with the right status and WWW-Authenticate header:
+const response = challengeForError(error, "https://mcp.example.com/.well-known/oauth-protected-resource");
+// { status: 401 | 403 | 503, header?: string }
+
+// Serve at /.well-known/oauth-protected-resource:
+const metadata = buildProtectedResourceMetadata({
+  resource: "https://mcp.example.com",
+  authorizationServers: ["https://api.authdog.com/oidc/<environmentId>"],
+  scopesSupported: ["tools:call"],
+});
+```
+
+An insufficient scope is a 403 with `error="insufficient_scope"`; a missing or
+rejected token is a 401; a verification that could not be completed (API
+error) is a 503 with no `Bearer` challenge, because the client did nothing
+wrong.
+
+A JWT that fails local verification is rejected with `AuthenticationError`; it
+is never retried against userinfo. If the issuer's discovery or JWKS cannot be
+reached and no key is cached, verification fails with `APIError` (fail closed).
 
 ## Exceptions
 
