@@ -1,5 +1,5 @@
 import axios from "axios";
-import { verifyTokenWithPublicKey } from "keylab";
+import { createLocalJWKSet, jwtVerify } from "jose";
 import { JwksStore } from "./jwks.js";
 import { APIError, AuthenticationError } from "./exceptions.js";
 import { withRetry } from "./retry.js";
@@ -27,7 +27,7 @@ function headerKid(token: string): string | undefined {
 }
 
 /**
- * Verifies access tokens locally with keylab: signature against the issuer's
+ * Verifies access tokens locally with jose: signature against the issuer's
  * JWKS, then `iss`, `aud`, `exp`, `nbf`. Anything not positively verified is an
  * error: a rejected token is an AuthenticationError, an unreachable or broken
  * issuer is an APIError.
@@ -52,14 +52,13 @@ export class JwtVerifier {
     const keys = await store.keysFor(headerKid(token));
     let payload: Record<string, unknown>;
     try {
-      const result = await verifyTokenWithPublicKey(token, null, {
-        adhoc: keys as never,
-        requiredIssuer: this.config.issuer,
-        requiredAudiences: this.config.audience ? [this.config.audience] : undefined,
+      const result = await jwtVerify(token, createLocalJWKSet({ keys: keys as never[] }), {
         algorithms: this.algorithms,
         clockTolerance: this.config.clockSkewSeconds ?? DEFAULT_SKEW_SECONDS,
         currentDate: this.config.now?.(),
         requiredClaims: ["exp", "sub"],
+        issuer: this.config.issuer,
+        audience: this.config.audience || undefined,
       });
       payload = result.payload as Record<string, unknown>;
     } catch {

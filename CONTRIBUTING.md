@@ -124,7 +124,8 @@ For work that belongs to a Spec Kit program, use the program folder name as the 
 - Follow Rust formatting with `rustfmt`
 - Use `clippy` for linting
 - Write tests using `cargo test`
-- Maintain compatibility with Rust 1.75+
+- Build with the Rust toolchain pinned in `.prototools`; dependencies resolve
+  fresh (no committed lockfile), so the pinned compiler is the supported one
 - Use proper error handling with `Result` types
 
 ## Testing

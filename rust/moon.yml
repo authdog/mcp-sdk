@@ -11,7 +11,7 @@ fileGroups:
 
 tasks:
   test:
-    command: 'cargo test --verbose'
+    command: 'cargo test --verbose --all-features'
     inputs:
       - '@group(sources)'
       - '@group(tests)'

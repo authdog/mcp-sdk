@@ -235,7 +235,7 @@ namespace claims, and the publish approval.
 | --- | --- | --- | --- | --- |
 | Node.js | `@modelcontextprotocol/sdk` 1.32.1 (optional peer) | `OAuthTokenVerifier` for `requireBearerAuth` | `createMcpTokenVerifier` (`@authdog/mcp-sdk/mcp`) | yes |
 | Go | `go-sdk` v1.8.0 | `auth.RequireBearerToken` + `TokenVerifier` | nested module `go/mcpadapter` (needs go 1.25) | yes |
-| Rust | `rmcp` 3.5.1 | none (tower service) | `AuthdogLayer`, feature `mcp-adapter` | yes (raw HTTP client) |
+| Rust | `rmcp` 3.12.0 (dev-dependency; resolves from ^3.5.1) | none (tower service) | `AuthdogLayer`, feature `mcp-adapter` (runtime deps: `axum`, `tower`, `http` only) | yes (raw HTTP client) |
 
 ## Cross-repo coordination
 
@@ -264,6 +264,6 @@ JWT library was chosen and why the standard library was not enough.*
 
 | Violation or addition | Why needed | Simpler alternative rejected because |
 | --- | --- | --- |
-| Node.js: `keylab` (Authdog's own JWT library) | Signature and claim verification, JWK handling, and the same library the platform's `packages/mcp-sdk` uses. Needed keylab 0.1.43, which adds `algorithms`, `clockTolerance`, `currentDate` and `requiredClaims` to `verifyTokenWithPublicKey` (keylab's key fetching and cache are not used: they lack clock injection, stale-on-error and kid cooldown, so the SDK owns a small JWKS store). `jose` stays a dev dependency, test signing only | Using `jose` directly was the first implementation; the maintainer prefers `keylab` for TypeScript. Hand-written verification would be security code to maintain |
+| Node.js: `jose` 5.9.6 (runtime dependency) | Signature and claim verification, JWK handling, with native support for `algorithms`, `clockTolerance` (seconds), `currentDate` and `requiredClaims`. Originally the plan used Authdog's `keylab`, but the needed options only exist in an unpublished 0.1.43 and the published 0.1.42 rejects tokens inside the configured skew and cannot inject a clock — and keylab 0.1.42 is itself a thin wrapper around `jose` (identical error strings), so this uses the same verification semantics without waiting on a release. The SDK still owns its JWKS store (keylab's and jose's key fetching lack clock injection, stale-on-error and kid cooldown) | `keylab` ^0.1.43: unpublished, blocked Node CI (see T034a, superseded). Hand-written verification would be security code to maintain |
 | Go: `golang-jwt/jwt/v5` 5.3.1 | JWS verification, `WithValidMethods` allowlist, leeway and injectable clock; JWKS parsed with the stdlib | Stdlib has no JWS; hand-rolling is riskier |
 | Rust: `jsonwebtoken` 9 (+ `base64`, `sha2`) | RS256, ES256, EdDSA; keys built from JWK components; SDK does claim checks itself | `ring` directly would mean writing JWS handling |

@@ -82,11 +82,13 @@ vectors green, mutation-checked). See the parity matrix in `conformance/README.m
 - [x] T032 [US1] Node.js: discovery, JWKS fetch, verification, mode switch,
       scopes, `expiresAt`; port behavior from
       `platform-next/packages/mcp-sdk/src/auth.ts`
-- [ ] T034a [OWNER] Release `keylab` 0.1.43 (adds `algorithms`, `clockTolerance`,
-      `currentDate`, `requiredClaims` to `verifyTokenWithPublicKey`; change is
-      uncommitted in `../keylab` with tests). Node.js here depends on
-      `^0.1.43`; until it is published `deno install` and the Node CI job fail.
-      bun 1.3.x mis-bundles keylab (1 KB stub); build with the pinned bun 1.2.11.
+- [ ] T034a Superseded: Node.js now verifies with `jose` 5.9.6 directly, so
+      the `keylab` 0.1.43 release ([OWNER]; adds `algorithms`,
+      `clockTolerance`, `currentDate`, `requiredClaims`) is no longer needed.
+      Verified empirically: keylab 0.1.42 rejects tokens expired within the
+      configured skew, has no clock injection (the pinned-clock conformance
+      vectors cannot pass), and does not enforce `exp`/`sub` presence. Remove
+      this task once CI is green on the `jose` switch.
 - [x] T034 [P] [US1] Go
 - [x] T035 [P] [US1] Rust
 - [ ] T041 [US1] Zero-network test with a warm key cache in every language
