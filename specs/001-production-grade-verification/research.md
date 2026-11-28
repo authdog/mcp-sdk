@@ -9,7 +9,7 @@ named. Nothing here comes from memory of how the SDKs "should" work.
 ## Decision
 
 Run one ten-wave program, `001-production-grade-verification`, that takes the
-nine core SDKs from "calls `GET /v1/userinfo` and returns an empty scope list"
+three core SDKs from "calls `GET /v1/userinfo` and returns an empty scope list"
 to "verifies tokens locally, enforces scopes and audience, fails safely, and is
 installable from a registry". Wave 0 and Wave 1 are prerequisites for
 everything else: they make the repo able to prove parity.
@@ -18,34 +18,24 @@ everything else: they make the repo able to prove parity.
 
 | Fact | Evidence |
 | --- | --- |
-| Every core SDK verifies by calling `GET /v1/userinfo` and nothing else | `node/src/verifier.ts`; same shape in the other eight |
-| **All nine hard-code `scopes` to an empty list** | node `verifier.ts:126`, python `verifier.py:100`, go `types.go:19-20`, rust `verifier.rs:123`, java `AuthdogVerifier.java:163`, csharp `AuthdogVerifier.cs:131`, kotlin `AuthdogVerifier.kt:95`, swift `AuthdogVerifier.swift:109`, dart `verifier.dart:114` |
-| Go, C#, Kotlin and Dart document the empty scopes as "userinfo does not yet return scopes" | `go/types.go`, `csharp/Types/AuthInfo.cs`, `kotlin/AuthInfo.kt`, `dart/lib/src/types.dart` |
+| Every core SDK verifies by calling `GET /v1/userinfo` and nothing else | `node/src/verifier.ts`; same shape in Go and Rust |
+| **All three hard-code `scopes` to an empty list** | node `verifier.ts:126`, go `types.go:19-20`, rust `verifier.rs:123` |
+| Go documents the empty scopes as "userinfo does not yet return scopes" | `go/types.go` |
 | No language has JWT or JWKS verification | no JWKS source file in any core SDK |
 | No language retries | no retry source file in any core SDK |
 | `expiresAt` is derived from `session.remainingSeconds` of the userinfo response, not from the token | `node/src/verifier.ts:114-119` |
-| CI exists for eight of nine core languages; **Dart has none** | `.github/workflows/` lists csharp, go, java, kotlin, node, python, rust, swift; the README carries a placeholder comment for the Dart badge |
-| All SDKs are version `0.1.0` and install from source | `node/package.json`, `rust/Cargo.toml`, `python/setup.py`, `java/pom.xml`, `dart/pubspec.yaml`, `csharp/*.csproj`; README install commands are path-based |
-| The 13 planned SDKs are README stubs | `planned/*` holds one file each |
-| Node depends only on `axios`; Java uses OkHttp 4.12 | `node/package.json`, `java/pom.xml` |
+| CI exists for all three core languages | `.github/workflows/` lists go, node, rust |
+| All SDKs are version `0.1.0` and install from source | `node/package.json`, `rust/Cargo.toml`; README install commands are path-based |
 
 ## Measured parity matrix (2026-10-14)
 
 | Language | Scopes populated | Default timeout | Cancellation | Tests (approx. count) | CI |
 | --- | --- | --- | --- | --- | --- |
 | Node.js | no | 10 s | `AbortSignal` parameter | 30 | yes |
-| Python | no | 10 s | none beyond timeout | 14 | yes |
 | Go | no | 10 s | `context.Context` | 14 | yes |
 | Rust | no | 10 s | none beyond timeout | 7 | yes |
-| Java | no | 10 s | none found | 11 | yes |
-| C# | no | 10 s | **no `CancellationToken`** | 20 | yes |
-| Kotlin | no | 10 s | `suspend` | 15 | yes |
-| Swift | no | 10 s | `async` | 12 | yes |
-| Dart | no | 10 s | none found | 10 | **no** |
 
-The one thing all nine agree on is the thing that is wrong: no scopes. The
-differences (cancellation, test depth, Dart CI) are the parity work Wave 0 and
-Wave 1 exist to make visible and then close.
+The one thing all three agree on is the thing that is wrong: no scopes.
 
 ## Evidence: what the platform already offers
 
@@ -84,8 +74,8 @@ That is what makes local scope enforcement possible without changing userinfo.
 
 ## Why this order
 
-1. **Wave 0** fixes what is false or missing (Dart CI) and installs the process.
-2. **Wave 1** builds the shared conformance vectors. Without them, "all nine
+1. **Wave 0** fixes what is false or missing and installs the process.
+2. **Wave 1** builds the shared conformance vectors. Without them, "all three
    behave the same" is a claim; with them it is a CI result. Every later wave
    adds vectors first.
 3. **Wave 2** is the biggest user-visible gain: local verification removes the
@@ -96,13 +86,13 @@ That is what makes local scope enforcement possible without changing userinfo.
 6. **Wave 7** decides what to do about the second Node package.
 7. **Wave 8** is publication, which needs an owner and accounts.
 8. **Wave 9** keeps docs, examples and the website honest and sets the bar for
-   promoting a planned language.
+   promoting future languages.
 
 ## Alternatives rejected
 
 - **Port every platform feature (trust store, AuthZEN, telemetry) first.**
   Rejected: those features need verified claims to be useful, and they are Node
-  only today. They are Wave 7, after the contract exists in all nine.
+  only today. They are Wave 7, after the contract exists in all three.
 - **Change `/v1/userinfo` to return scopes.** Rejected here: it would fix the
   empty list for opaque tokens only, adds a platform dependency, and still
   leaves a network call per request. Recorded as an optional platform follow-up.
@@ -118,7 +108,7 @@ That is what makes local scope enforcement possible without changing userinfo.
   platform.
 - A hosted gateway or proxy. That is `platform-next/services/mcp-gateway`.
 - Changing the platform's token format or claims.
-- Promoting any planned language before Wave 1 conformance vectors exist.
+- Promoting any future language before Wave 1 conformance vectors exist.
 
 ## Open questions
 
@@ -128,6 +118,6 @@ Each has a proposed default so work can proceed; the owner confirms.
 | --- | --- | --- | --- |
 | 1 | Default verification mode: always userinfo, always JWT, or automatic? | `auto`: verify locally when the token is a JWT and an issuer is configured, otherwise fall back to userinfo | SDK maintainers |
 | 2 | Is `platform-next/packages/mcp-sdk` retired, kept as a Workers-specific package, or made to depend on this repo's Node package? | Keep it, but have it import shared logic from this repo's Node package once published (Wave 7 decides) | platform + SDK maintainers |
-| 3 | Which registries and accounts are in scope for Wave 8? | npm, PyPI, crates.io, Maven Central, NuGet, pub.dev, plus version tags for Go and SwiftPM | repository owner |
-| 4 | Do planned languages with an official MCP SDK get priority over those without? | Yes, but the list of official SDKs must be confirmed from the MCP project at promotion time | SDK maintainers |
+| 3 | Which registries and accounts are in scope for Wave 8? | npm, crates.io, plus version tags for Go | repository owner |
+| 4 | Do future languages with an official MCP SDK get priority over those without? | Yes, but the list of official SDKs must be confirmed from the MCP project at promotion time | SDK maintainers |
 | 5 | Does `AuthInfo.expiresAt` come from the token `exp` (JWT path) and from `session.remainingSeconds` (userinfo path), and is that difference acceptable? | Yes, documented in the contract | SDK maintainers |

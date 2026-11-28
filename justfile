@@ -3,7 +3,7 @@
 # Run `just` to see this list.
 
 # Languages with their own moon project
-langs := "node python go rust java kotlin csharp swift dart"
+langs := "node go rust"
 
 # Show available recipes
 default:

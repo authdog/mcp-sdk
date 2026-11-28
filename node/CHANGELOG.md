@@ -8,10 +8,9 @@
 - Opt-in RFC 7662 introspection for opaque tokens.
 - JWKS cache with TTL, shared in-flight fetch, unknown-`kid` cooldown and
   stale-on-error; opt-in retry; opt-in userinfo cache.
-- Requires `keylab` ^0.1.43.
 - Local JWT verification against the issuer's JWKS (`issuer`, `audience`,
   `mode`, `jwksUri`, `algorithms`, `clockSkewSeconds`). `scopes` and `expiresAt`
-  are populated from the token.
+  are populated from the token. Signature and claim checks use `jose` 5.9.6.
 - `AuthInfo.claims` for locally verified tokens.
 
 ### Changed (breaking for TypeScript consumers)

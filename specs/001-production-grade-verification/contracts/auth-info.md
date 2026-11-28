@@ -1,6 +1,6 @@
 # Contract: AuthInfo and the error taxonomy
 
-Normative for all nine core SDKs. The vectors in `conformance/vectors/` are the
+Normative for all three core SDKs. The vectors in `conformance/vectors/` are the
 executable form of this document.
 
 ## Verify
@@ -88,8 +88,6 @@ Recorded here so they are visible, and fixed in the same change that
 introduced the runner:
 
 - Node accepted a `user` without an `id` as authenticated. Fixed.
-- Python accepted an empty token, a missing `user`, and a `user` without an
-  `id`, and treated `remainingSeconds: 0` as a valid expiry. Fixed.
 - Go accepted an empty token, a missing or id-less `user`, and did not trim
   trailing slashes from the base URL. Fixed.
 - Rust required every optional userinfo field, so a minimal valid payload
@@ -97,12 +95,3 @@ introduced the runner:
   could not branch on it). Fields now default; `AuthdogError::kind()` and
   `is_authentication()` were added; empty token and id-less user are rejected;
   `remainingSeconds` of 0 yields a null expiry. Fixed.
-- Java did not trim more than one trailing slash, accepted an empty token and
-  an id-less user, and treated `remainingSeconds` of 0 as a valid expiry. Fixed.
-- Kotlin required every userinfo field (a minimal valid payload failed) and
-  had the same empty-token, id-less-user and zero-expiry gaps. Fixed.
-- Swift required every userinfo field and had the same gaps. Fixed with
-  lenient decoding.
-- C# accepted an empty token and an id-less user. Fixed (unverified locally).
-- Dart accepted an empty token, crashed with a cast error on a non-object
-  `user`, and had the same id and expiry gaps. Fixed (unverified locally).

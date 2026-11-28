@@ -68,7 +68,8 @@ the `Authorization: Bearer` token before `rmcp` sees the request and attaches an
 `AuthIdentity` (token, subject, client id, scopes, expiry, username, email) to
 the request extensions, where a tool handler reads it from
 `http::request::Parts`. It is behind the `mcp-adapter` Cargo feature (off by
-default; it pulls in `rmcp` 3.5, `axum` and `tower`):
+default; it pulls in `axum` and `tower` — your application brings its own
+`rmcp`):
 `authdog-mcp = { version = "0.1", features = ["mcp-adapter"] }`.
 
 ```rust

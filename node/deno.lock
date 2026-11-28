@@ -12,7 +12,6 @@
     "npm:eslint@8": "8.57.1",
     "npm:express@4.21.2": "4.21.2",
     "npm:jose@5.9.6": "5.9.6",
-    "npm:keylab@0.1.42": "0.1.42",
     "npm:prettier@3": "3.9.4",
     "npm:typescript@5": "5.9.3",
     "npm:vitest@^3.2.4": "3.2.6_@types+node@20.19.43_@vitest+ui@3.2.6"
@@ -281,26 +280,6 @@
         "raw-body@3.0.2",
         "zod",
         "zod-to-json-schema"
-      ]
-    },
-    "@noble/ciphers@2.4.0": {
-      "integrity": "sha512-AnjFn0Jv92laAkvMrghlFZq4qQCIN/4DxFV/eooqtC2YTjB7kBeLMS2T9KJX4Dn+ZVXLOwK0lSgqDtx9gvxtiw=="
-    },
-    "@noble/curves@2.4.0": {
-      "integrity": "sha512-P4/62zrgfH33CneE3Dn4WhJVA22YUU0eR51wKIan4NVRvwsA0YnPTwWGpNbpuacSujmSFLvyzpyuR30+fbq2Ew==",
-      "dependencies": [
-        "@noble/hashes"
-      ]
-    },
-    "@noble/hashes@2.4.0": {
-      "integrity": "sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA=="
-    },
-    "@noble/post-quantum@0.7.1": {
-      "integrity": "sha512-+P9981IiAnVh+rmcubozzVwrEy3XsN/tMhTnvsjV9VDaYpOnNCqWqKo2FLWxbu92YHfjGIlE5XnW175UK+ln+Q==",
-      "dependencies": [
-        "@noble/ciphers",
-        "@noble/curves",
-        "@noble/hashes"
       ]
     },
     "@nodelib/fs.scandir@2.1.5": {
@@ -1678,14 +1657,6 @@
     "json-stable-stringify-without-jsonify@1.0.1": {
       "integrity": "sha512-Bdboy+l7tA3OGW6FjyFHWkP5LuByj1Tk33Ljyq0axyzdk9//JSi2u3fP1QSmd1KNwq6VOKYGlAu87CisVir6Pw=="
     },
-    "keylab@0.1.42": {
-      "integrity": "sha512-5kWOxt2iUhOPGNHbJn8C1G4A8nE7N+Z8GW1kdt6nSXGrq5jADBVpiharhKRCwx2SeJdhH//D/VLZ4ZHBZF2yrQ==",
-      "dependencies": [
-        "@noble/curves",
-        "@noble/post-quantum",
-        "jose@6.2.3"
-      ]
-    },
     "keyv@4.5.4": {
       "integrity": "sha512-oxVHkHR/EJf2CNXnWxRLW6mg7JyCCUcG0DtEGmL2ctUo1PNTin1PUil+r/+4r5MpVgC/fn1kjsx7mjSujKqIpw==",
       "dependencies": [
@@ -2476,7 +2447,6 @@
         "npm:eslint@8",
         "npm:express@4.21.2",
         "npm:jose@5.9.6",
-        "npm:keylab@0.1.42",
         "npm:prettier@3",
         "npm:typescript@5",
         "npm:vitest@^3.2.4"

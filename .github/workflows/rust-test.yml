@@ -28,6 +28,11 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v7
 
+    - name: Fetch base branch for moon
+      # moon's VCS integration diffs against the PR base branch, which the
+      # default shallow checkout does not include. Harmless on main pushes.
+      run: git fetch origin +refs/heads/main:refs/heads/main --depth=1 || true
+
     - name: Setup Moon + Proto
       uses: ./.github/actions/setup-moon
 

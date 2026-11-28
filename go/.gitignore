@@ -1,0 +1,2 @@
+# Test coverage artifact produced by `moon run go:test`
+coverage.out
