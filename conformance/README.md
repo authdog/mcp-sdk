@@ -2,7 +2,7 @@
 
 Language-neutral test data that every core SDK runs. Each vector describes a
 bearer token, what a stub `GET /v1/userinfo` endpoint does, and the outcome the
-SDK must produce. Parity across the nine SDKs is therefore a test result, not
+SDK must produce. Parity across the SDKs is therefore a test result, not
 a claim.
 
 - `schema.json`: JSON Schema for a vector file.
@@ -32,46 +32,25 @@ failure.
 
 ## Status
 
-Baseline tier:
-
 | SDK | Runner | Result |
 | --- | --- | --- |
 | Node.js | `node/tests/conformance.test.ts` | passes |
-| Python | `python/tests/test_conformance.py` | passes |
 | Go | `go/conformance_test.go` | passes |
 | Rust | `rust/tests/conformance_test.rs` | passes |
-| Java | `java/src/test/java/com/authdog/mcp/ConformanceTest.java` | passes |
-| Kotlin | `kotlin/src/test/kotlin/com/authdog/mcp/ConformanceTest.kt` | passes |
-| Swift | `swift/Tests/AuthdogMCPTests/ConformanceTests.swift` | passes (URLProtocol stub, not a socket server) |
-| C# | `csharp/Tests/ConformanceTests.cs` | written, not yet run (no .NET SDK locally) |
-| Dart | `dart/test/conformance_test.dart` | written, not yet run (no Dart SDK locally) |
 
 Request counts are asserted only where the contract fixes them: a transport
-layer may retry an idempotent GET after a dropped connection (the JDK HTTP
-client does), so the dropped-connection vector asserts the outcome alone.
+layer may retry an idempotent GET after a dropped connection, so the
+dropped-connection vector asserts the outcome alone.
 
 Vectors use obviously fake tokens only. Never add a real credential.
 
 ## Parity matrix
 
-Run results from the last full local verification. "Written" means the code and
-runners exist but nothing has been executed (no toolchain on the dev machine);
-CI is the first real check for those.
-
 | SDK | baseline (18) | jwt tier (50) | pure tier (20) |
 | --- | --- | --- | --- |
 | Node.js | pass | pass | pass |
-| Python | pass | pass | pass |
 | Go | pass | pass | pass |
 | Rust | pass | pass | pass |
-| Java | pass | pass | pass |
-| Kotlin | pass | pass | pass |
-| Swift | pass | pass | pass |
-| C# | written | written | written |
-| Dart | written | written | written |
-
-Node.js needs `keylab` ^0.1.43, which is not published yet, so its CI job stays
-red until that release (see the task list, T034a).
 
 `node/scripts/test-keys.json` holds throwaway private keys used only to make
 the vectors reproducible. They protect nothing; a secret scanner that flags

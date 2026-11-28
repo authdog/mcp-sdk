@@ -1,13 +1,7 @@
 projects:
-  python: 'python'
   node: 'node'
   go: 'go'
   rust: 'rust'
-  java: 'java'
-  csharp: 'csharp'
-  kotlin: 'kotlin'
-  swift: 'swift'
-  dart: 'dart'
 
 vcs:
   client: 'git'

@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: Take the nine core MCP SDKs from "calls `GET /v1/userinfo` and
+**Input**: Take the three core MCP SDKs from "calls `GET /v1/userinfo` and
 returns empty scopes" to a verifier a production MCP server can rely on.
 Evidence and rationale in [research.md](./research.md); ten-wave delivery in
 [plan.md](./plan.md).
@@ -20,7 +20,7 @@ resource-server SDKs.
 
 > An MCP server developer adds one verifier, and every request is checked
 > locally, scoped correctly, rejected safely, and answered with the headers a
-> client needs to find the login, in whichever of nine languages they use.
+> client needs to find the login, in Node.js, Go, or Rust.
 
 ## Problem
 
@@ -34,7 +34,7 @@ endpoint on every request and then reports `scopes` as an empty list
   be accepted if userinfo answers;
 - no help producing the `WWW-Authenticate` challenge MCP clients use to
   discover where to log in;
-- no proof that the nine languages behave the same, and one (Dart) has no CI;
+- no proof that the three languages behave the same;
 - nothing installable from a package registry.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -132,7 +132,7 @@ fails that language's build.
 1. **Given** the shared vectors, **When** a core SDK's CI runs, **Then** every
    vector passes or the build fails.
 2. **Given** a new behavior, **When** it is merged, **Then** vectors for it
-   exist and pass in all nine, or the missing languages are listed as parity
+   exist and pass in all three, or the missing languages are listed as parity
    gaps in the plan.
 
 ---
@@ -248,7 +248,7 @@ enforced in `enforce` mode and only logged in `monitor` mode.
   `resource_metadata`, and a builder for RFC 9728 protected-resource metadata
   that omits `authorization_servers` when no issuer is configured.
 - **FR-011**: The error taxonomy MUST distinguish authentication failure,
-  insufficient scope, and API or transport failure, identically in all nine
+  insufficient scope, and API or transport failure, identically in all three
   languages.
 - **FR-012**: Key fetches MUST be cached, collapsed under concurrency, and
   refreshed once (rate limited) on an unknown `kid`.
@@ -290,12 +290,12 @@ enforced in `enforce` mode and only logged in `monitor` mode.
 
 - **SC-001**: With a warm key cache, verifying a JWT makes zero network
   requests, asserted by a test in every core SDK.
-- **SC-002**: All shared conformance vectors pass in all nine core SDKs in CI;
+- **SC-002**: All shared conformance vectors pass in all three core SDKs in CI;
   the parity matrix shows no unexplained gap.
 - **SC-003**: Zero core SDKs lack a CI workflow.
 - **SC-004**: `AuthInfo.scopes` is non-empty for a token that carries scopes,
-  in all nine SDKs, and a missing required scope yields the insufficient-scope
-  error in all nine.
+  in all three SDKs, and a missing required scope yields the insufficient-scope
+  error in all three.
 - **SC-005**: A cold-cache verification against an unreachable issuer never
   returns an authenticated result in any SDK (vector-covered).
 - **SC-006**: A new developer installs from a registry and completes an

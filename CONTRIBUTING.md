@@ -30,19 +30,11 @@ By participating in this project, you agree to abide by our Code of Conduct. Ple
 
 ## Development Setup
 
-This repository contains MCP authentication SDKs in multiple programming languages. The core (fully supported) SDKs live at the repository root:
+This repository contains MCP authentication SDKs in three programming languages:
 
-- **Python SDK** (`/python/`)
 - **Node.js / TypeScript SDK** (`/node/`)
 - **Go SDK** (`/go/`)
 - **Rust SDK** (`/rust/`)
-- **Java SDK** (`/java/`)
-- **C# SDK** (`/csharp/`)
-- **Kotlin SDK** (`/kotlin/`)
-- **Swift SDK** (`/swift/`)
-- **Dart SDK** (`/dart/`)
-
-Additional SDKs under development live in `/planned/` (C, C++, Clojure, Common Lisp, Elixir, F#, OCaml, PHP, PowerShell, R, Ruby, Scala, Zig).
 
 The repository uses [moon](https://moonrepo.dev/) for task orchestration and [proto](https://moonrepo.dev/proto) for toolchain management:
 
@@ -92,7 +84,7 @@ Use clear, descriptive commit messages following conventional commits:
 ```
 feat: add token caching to the verifier
 fix: resolve 401 handling in the Go verifier
-docs: document MCP server integration for Python
+docs: document MCP server integration
 test: add unit tests for AuthInfo mapping
 ```
 
@@ -107,15 +99,6 @@ For work that belongs to a Spec Kit program, use the program folder name as the 
 - `test/` - Test improvements
 
 ## Language-Specific Guidelines
-
-### Python SDK
-
-- Follow PEP 8 style guidelines
-- Use type hints for better code clarity
-- Add docstrings for all public methods
-- Use `pytest` for testing
-- Maintain compatibility with Python 3.8+
-- Expose the verifier so it can back an MCP `TokenVerifier`
 
 ### Node.js / TypeScript SDK
 
@@ -144,47 +127,6 @@ For work that belongs to a Spec Kit program, use the program folder name as the 
 - Maintain compatibility with Rust 1.75+
 - Use proper error handling with `Result` types
 
-### Java SDK
-
-- Follow Google Java Style Guide
-- Use `SpotBugs` for static analysis
-- Write tests using JUnit 5
-- Maintain compatibility with Java 11+
-- Prefer immutable objects
-
-### C# SDK
-
-- Follow Microsoft C# coding conventions
-- Use nullable reference types
-- Write tests using xUnit
-- Maintain compatibility with .NET 8.0+
-- Use proper async/await patterns
-
-### Kotlin SDK
-
-- Follow Kotlin coding conventions
-- Use `ktlint` for formatting
-- Write tests using `kotlin.test`
-- Maintain compatibility with Kotlin 1.9+
-- Use coroutines for async operations
-
-### Swift SDK
-
-- Follow Swift API Design Guidelines
-- Use `swiftformat` / `swiftlint`
-- Write tests using XCTest
-- Maintain compatibility with Swift 5.9+
-- Use `async/await` for asynchronous operations
-
-### Dart SDK
-
-- Follow the Dart [Effective Dart](https://dart.dev/effective-dart) style
-- Lint with `dart analyze` (the package enables `package:lints/recommended`)
-- Format with `dart format`
-- Write tests using `package:test`; mock HTTP with `package:http`'s `MockClient`
-- Maintain compatibility with Dart 3.0+
-- Use `Future`/`async`/`await` for asynchronous operations
-
 ## Testing
 
 ### Test Requirements
@@ -204,15 +146,9 @@ moon run :test          # all SDKs
 Per-language test runners:
 
 ```bash
-cd python && python -m pytest
-cd node   && deno run -A npm:vitest run
-cd go     && go test ./...
-cd rust   && cargo test
-cd java   && mvn test
-cd csharp && dotnet test
-cd kotlin && ./gradlew test
-cd swift  && swift test
-cd dart   && dart test
+cd node && deno run -A npm:vitest run
+cd go   && go test ./...
+cd rust && cargo test
 ```
 
 ## Pull Request Process
@@ -267,4 +203,4 @@ We follow [Semantic Versioning](https://semver.org/) (SemVer):
 - **Discussions**: Use GitHub Discussions for questions and general discussion
 - **Documentation**: Check the README files in each language directory
 
-Thank you for contributing to Authdog MCP SDK! 🚀
+Thank you for contributing to Authdog MCP SDK!

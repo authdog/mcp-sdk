@@ -33,8 +33,7 @@ Reference implementation: `node/src/mcp.ts`, tests `node/tests/mcp.test.ts`.
 6. Optional dependency: the official MCP SDK must not become a hard runtime
    dependency of the core verifier package where the language allows an
    optional/separate artifact (Node subpath export with an optional peer
-   dependency; Python extra; Java/Kotlin/C#/Dart/Swift/Rust: a separate module,
-   feature, or clearly separated package surface). Record the choice.
+   dependency; Go nested module; Rust feature flag). Record the choice.
 7. The adapter is tested against the **real** official SDK (pinned version
    recorded in plan.md), with one authenticated and one unauthenticated call
    (task T090). Where a real tool call over the transport is impractical,
