@@ -65,6 +65,8 @@ const ok = (extra = {}) => ({
   },
 });
 const authErr = { outcome: "authentication_error" };
+// Rejected from the token alone: the issuer must not be contacted.
+const authErrOffline = { ...authErr, requestsTo: { "/jwks": 0 } };
 
 const vectors = [];
 const add = (id, description, token, expect, config = {}, upstream = { routes: routes() }) =>
@@ -80,6 +82,7 @@ add("jwt-audience-not-configured", "audience is not checked when not configured"
 add("jwt-expired", "expired token is rejected", await sign("rsa", "rsa-1", { exp: NOW - 3600 }), authErr);
 add("jwt-expired-within-skew", "expired 30s ago is accepted with 60s skew", await sign("rsa", "rsa-1", { exp: NOW - 30 }), ok({ expiresAtEpoch: NOW - 30 }), { clockSkewSeconds: 60 });
 add("jwt-expired-outside-skew", "expired 120s ago is rejected with 60s skew", await sign("rsa", "rsa-1", { exp: NOW - 120 }), authErr, { clockSkewSeconds: 60 });
+add("jwt-expired-at-skew-boundary", "exp plus skew equal to now is expired (RFC 7519: on or after)", await sign("rsa", "rsa-1", { exp: NOW - 60 }), authErr, { clockSkewSeconds: 60 });
 add("jwt-not-yet-valid", "nbf in the future is rejected", await sign("rsa", "rsa-1", { nbf: NOW + 3600 }), authErr);
 add("jwt-wrong-issuer", "iss mismatch is rejected", await sign("rsa", "rsa-1", { iss: "https://evil.example.test" }), authErr);
 add("jwt-wrong-audience", "aud mismatch is rejected", await sign("rsa", "rsa-1", { aud: "https://other.example.test" }), authErr);
@@ -89,17 +92,17 @@ add("jwt-unknown-kid", "kid not present in the JWKS is rejected", await sign("rs
 
 const unsignedHeader = b64u({ alg: "none", typ: "JWT" });
 const unsignedPayload = b64u({ iss: ISSUER, aud: AUDIENCE, sub: "user-1", exp: NOW + 3600, scope: "read" });
-add("jwt-alg-none", "alg none is rejected", `${unsignedHeader}.${unsignedPayload}.`, authErr);
+add("jwt-alg-none", "alg none is rejected", `${unsignedHeader}.${unsignedPayload}.`, authErrOffline);
 
 // Classic confusion attack: HMAC signature computed with the public RSA key as the secret.
 const { createHmac } = await import("node:crypto");
 const hsHeader = b64u({ alg: "HS256", typ: "JWT", kid: "rsa-1" });
 const hsPayload = b64u({ iss: ISSUER, aud: AUDIENCE, sub: "user-1", exp: NOW + 3600 });
 const hsSig = createHmac("sha256", JSON.stringify(publicJwks.keys[0])).update(`${hsHeader}.${hsPayload}`).digest("base64url");
-add("jwt-hs256-confusion", "HMAC token keyed with public key material is rejected", `${hsHeader}.${hsPayload}.${hsSig}`, authErr);
+add("jwt-hs256-confusion", "HMAC token keyed with public key material is rejected", `${hsHeader}.${hsPayload}.${hsSig}`, authErrOffline);
 
 add("jwt-jwks-unreachable", "JWKS endpoint failure with a cold cache fails closed as an API error", await sign("rsa", "rsa-1", {}), { outcome: "api_error" }, {}, { routes: routes(null, 500) });
-add("jwt-mode-jwt-opaque-token", "mode jwt rejects an opaque token", `${TOKEN_FAKE}opaque-token`, authErr);
+add("jwt-mode-jwt-opaque-token", "mode jwt rejects an opaque token", `${TOKEN_FAKE}opaque-token`, authErrOffline);
 
 const userinfoBody = {
   meta: { code: 200, message: "Success" }, session: { remainingSeconds: 3600 },
@@ -176,6 +179,19 @@ addSteps("userinfo-cache-hit", "a repeated token is served from cache", OPAQUE, 
 addSteps("userinfo-cache-ttl-expiry", "the entry expires after the TTL", OPAQUE, [stepInfo(), stepInfo(61)], { requestsTo: { "/v1/userinfo": 2 } }, { mode: "userinfo", userinfoCacheSeconds: 60 }, uinfo());
 addSteps("userinfo-cache-bounded-by-token-expiry", "an entry never outlives the token's own expiry", OPAQUE, [stepInfo(), stepInfo(31)], { requestsTo: { "/v1/userinfo": 2 } }, { mode: "userinfo", userinfoCacheSeconds: 60 }, uinfo(30));
 addSteps("userinfo-cache-never-caches-failures", "a rejected token is not cached", OPAQUE, [{ expect: authErr }, stepInfo()], { requestsTo: { "/v1/userinfo": 2 } }, { mode: "userinfo", userinfoCacheSeconds: 60 }, { routes: { "/v1/userinfo": seq({ status: 401, rawBody: "x" }, { status: 200, body: userinfoBody }) } });
+
+// ---- Discovery. The issuer is the stub itself, so a token signed for ISSUER is
+// rejected once keys are loaded; the request counts show which path was taken. ----
+const DISCOVERY = "/.well-known/openid-configuration";
+const FALLBACK = "/.well-known/jwks.json";
+const discovered = { issuer: "{{base}}", jwksUri: undefined };
+const disco = (route) => ({ routes: { [DISCOVERY]: route, ...routes(), [FALLBACK]: { status: 200, body: publicJwks } } });
+const discoDoc = (body) => disco({ status: 200, body });
+add("discovery-uses-jwks-uri", "keys come from the discovered jwks_uri", goodToken, { ...authErr, requestsTo: { [DISCOVERY]: 1, "/jwks": 1, [FALLBACK]: 0 } }, discovered, discoDoc({ issuer: "{{base}}", jwks_uri: "{{base}}/jwks" }));
+add("discovery-omits-jwks-uri", "discovery without jwks_uri falls back to {issuer}/.well-known/jwks.json", goodToken, { ...authErr, requestsTo: { [DISCOVERY]: 1, "/jwks": 0, [FALLBACK]: 1 } }, discovered, discoDoc({ issuer: "{{base}}" }));
+add("discovery-missing-issuer", "a discovery document that names no issuer is not trusted", goodToken, { outcome: "api_error", requestsTo: { [DISCOVERY]: 1, "/jwks": 0, [FALLBACK]: 0 } }, discovered, discoDoc({ jwks_uri: "{{base}}/jwks" }));
+add("discovery-issuer-mismatch", "a discovery document for another issuer is not trusted", goodToken, { outcome: "api_error", requestsTo: { [DISCOVERY]: 1, "/jwks": 0, [FALLBACK]: 0 } }, discovered, discoDoc({ issuer: "https://evil.example.test", jwks_uri: "{{base}}/jwks" }));
+add("discovery-unreachable", "a failed discovery fails closed and does not guess a JWKS URL", goodToken, { outcome: "api_error", requestsTo: { [DISCOVERY]: 1, [FALLBACK]: 0 } }, discovered, disco({ status: 500, rawBody: "down" }));
 
 writeFileSync(
   new URL("../../conformance/jwt/jwt.json", import.meta.url),

@@ -1,3 +1,4 @@
+import { USER_AGENT } from '../src/version';
 import axios from 'axios';
 import { AuthdogVerifier } from '../src/verifier';
 import { AuthenticationError, APIError } from '../src/exceptions';
@@ -42,7 +43,7 @@ describe('AuthdogVerifier', () => {
         timeout: 5000,
         headers: {
           'Content-Type': 'application/json',
-          'User-Agent': 'authdog-mcp-node-sdk/0.1.0',
+          'User-Agent': USER_AGENT,
         },
       });
     });
@@ -57,7 +58,7 @@ describe('AuthdogVerifier', () => {
         timeout: 10000,
         headers: {
           'Content-Type': 'application/json',
-          'User-Agent': 'authdog-mcp-node-sdk/0.1.0',
+          'User-Agent': USER_AGENT,
         },
       });
     });

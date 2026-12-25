@@ -274,13 +274,16 @@ func (j *jwtVerifier) discover(ctx context.Context) (string, error) {
 		Issuer  string `json:"issuer"`
 		JWKSURI string `json:"jwks_uri"`
 	}
-	if err := json.Unmarshal(body, &doc); err != nil || doc.JWKSURI == "" {
-		return "", errors.New("missing jwks_uri")
+	if err := json.Unmarshal(body, &doc); err != nil {
+		return "", errors.New("invalid discovery document")
 	}
 	// The discovery document must report the same issuer (RFC 8414 / OIDC
 	// Discovery); a missing or different value is rejected.
 	if strings.TrimRight(doc.Issuer, "/") != issuer {
 		return "", errors.New("issuer mismatch")
+	}
+	if doc.JWKSURI == "" {
+		return issuer + "/.well-known/jwks.json", nil
 	}
 	return doc.JWKSURI, nil
 }

@@ -15,9 +15,6 @@ import (
 	"time"
 )
 
-// userAgent is sent on every request to the Authdog userinfo endpoint.
-const userAgent = "authdog-mcp-go-sdk/0.1.0"
-
 const (
 	defaultTimeout       = 10 * time.Second
 	defaultClockSkew     = 60 * time.Second
@@ -120,10 +117,13 @@ func NewVerifier(cfg VerifierConfig) *Verifier {
 	return v
 }
 
-// New creates a Verifier, returning an error for an invalid configuration:
-// ModeJWT without an Issuer, an unknown Mode, or an Algorithms list with no
+// New creates a Verifier, returning an error for an invalid configuration: a
+// blank BaseURL, ModeJWT without an Issuer, an unknown Mode, or an Algorithms list with no
 // asymmetric algorithm.
 func New(cfg VerifierConfig) (*Verifier, error) {
+	if strings.TrimSpace(cfg.BaseURL) == "" {
+		return nil, errors.New("BaseURL is required")
+	}
 	timeout := cfg.Timeout
 	if timeout == 0 {
 		timeout = defaultTimeout
@@ -233,14 +233,14 @@ func (v *Verifier) verifyViaUserinfo(ctx context.Context, accessToken string) (*
 		if errors.As(err, &apiErr) {
 			return nil, err
 		}
-		return nil, &APIError{Message: fmt.Sprintf("request failed: %v", err)}
+		return nil, &APIError{Message: redactToken(fmt.Sprintf("request failed: %v", err), accessToken)}
 	}
 
 	switch {
 	case status >= 200 && status < 300:
 		var userInfo UserInfoResponse
 		if err := json.Unmarshal(body, &userInfo); err != nil {
-			return nil, &APIError{Message: fmt.Sprintf("failed to unmarshal response: %v", err)}
+			return nil, &APIError{Message: redactToken(fmt.Sprintf("failed to unmarshal response: %v", err), accessToken)}
 		}
 		if userInfo.User.ID == "" {
 			return nil, &APIError{Message: "Invalid response: missing user id in userinfo payload"}
@@ -249,8 +249,14 @@ func (v *Verifier) verifyViaUserinfo(ctx context.Context, accessToken string) (*
 	case status == http.StatusUnauthorized:
 		return nil, &AuthenticationError{Message: "Unauthorized - invalid or expired token"}
 	default:
-		return nil, &APIError{Message: fmt.Sprintf("HTTP error %d: %s", status, string(body))}
+		return nil, &APIError{Message: redactToken(fmt.Sprintf("HTTP error %d: %s", status, string(body)), accessToken)}
 	}
+}
+
+// redactToken keeps the bearer token out of messages built from upstream text,
+// which may echo the request.
+func redactToken(message, token string) string {
+	return strings.ReplaceAll(message, token, "[redacted]")
 }
 
 // do sends one request and reads the (bounded) body.

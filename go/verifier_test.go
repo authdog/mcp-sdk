@@ -61,7 +61,7 @@ func TestVerifier_VerifyToken_Success(t *testing.T) {
 		if r.Method != http.MethodGet {
 			t.Errorf("Expected GET method, got %s", r.Method)
 		}
-		if r.Header.Get("User-Agent") != "authdog-mcp-go-sdk/0.1.0" {
+		if r.Header.Get("User-Agent") != userAgent {
 			t.Errorf("Expected User-Agent authdog-mcp-go-sdk/0.1.0, got %s", r.Header.Get("User-Agent"))
 		}
 		if r.Header.Get("Authorization") != "Bearer test-token" {

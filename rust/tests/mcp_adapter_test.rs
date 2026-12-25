@@ -169,7 +169,7 @@ async fn authenticated_tool_call_reaches_handler_with_identity() {
 
     let res = post(&url, Some("good-token"), CALL).send().await.unwrap();
     assert_eq!(res.status(), 200);
-    let v: Value = res.json().await.unwrap();
+    let v: Value = serde_json::from_str(&res.text().await.unwrap()).unwrap();
     let text = v["result"]["content"][0]["text"]
         .as_str()
         .expect("tool text");

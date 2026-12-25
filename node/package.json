@@ -1,6 +1,6 @@
 {
   "name": "@authdog/mcp-sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Node.js SDK for Authdog authentication in Model Context Protocol (MCP) servers",
   "type": "module",
   "main": "dist/index.js",

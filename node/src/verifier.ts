@@ -4,7 +4,13 @@ import { AuthInfo, AuthdogVerifierConfig, UserInfoResponse } from "./types.js";
 import { JwtVerifier, looksLikeJwt } from "./jwt.js";
 import { introspectToken } from "./introspection.js";
 import { withRetry } from "./retry.js";
+import { USER_AGENT } from "./version.js";
 import { createHash } from "node:crypto";
+
+/** Upstream text may echo the request; never let it carry the bearer token. */
+function redactToken(message: string, token: string): string {
+  return message.split(token).join("[redacted]");
+}
 
 export class AuthdogVerifier {
   private client: AxiosInstance;
@@ -31,18 +37,20 @@ export class AuthdogVerifier {
       timeout: config.timeout || 10000,
       headers: {
         "Content-Type": "application/json",
-        "User-Agent": "authdog-mcp-node-sdk/0.1.0",
+        "User-Agent": USER_AGENT,
       },
     });
   }
 
   /**
-   * Verify an MCP bearer token against the Authdog userinfo endpoint.
+   * Verify an MCP bearer token: locally against the issuer's JWKS, by
+   * introspection, or against the Authdog userinfo endpoint, depending on the
+   * configuration.
    * @param accessToken The bearer access token presented by the MCP client
-   * @param signal Optional AbortSignal to cancel the underlying HTTP request
+   * @param signal Optional AbortSignal; an aborted verification is an APIError
    * @returns Promise<AuthInfo> Authentication information for the token
-   * @throws {AuthenticationError} When the token is invalid or expired (HTTP 401)
-   * @throws {APIError} When the request otherwise fails
+   * @throws {AuthenticationError} When the token is rejected
+   * @throws {APIError} When verification could not be completed
    */
   async verifyToken(
     accessToken: string,
@@ -57,12 +65,12 @@ export class AuthdogVerifier {
       // A JWT-shaped token that fails local verification is rejected; it is
       // never retried against userinfo.
       if (mode === "jwt" || looksLikeJwt(accessToken)) {
-        return this.jwt.verify(accessToken);
+        return this.jwt.verify(accessToken, signal);
       }
     }
 
     if (this.config.introspection && mode !== "userinfo") {
-      return introspectToken(this.config, accessToken);
+      return introspectToken(this.config, accessToken, signal);
     }
 
     return this.verifyViaUserinfoCached(accessToken, signal);
@@ -136,15 +144,21 @@ export class AuthdogVerifier {
 
         if (error.response) {
           throw new APIError(
-            `HTTP error ${error.response.status}: ${this.stringifyResponseData(error.response.data) || error.message}`,
+            redactToken(
+              `HTTP error ${error.response.status}: ${this.stringifyResponseData(error.response.data) || error.message}`,
+              accessToken,
+            ),
           );
         }
 
-        throw new APIError(`Request failed: ${error.message}`);
+        throw new APIError(redactToken(`Request failed: ${error.message}`, accessToken));
       }
 
       throw new APIError(
-        `Request failed: ${error instanceof Error ? error.message : "Unknown error"}`,
+        redactToken(
+          `Request failed: ${error instanceof Error ? error.message : "Unknown error"}`,
+          accessToken,
+        ),
       );
     }
   }
@@ -180,7 +194,7 @@ export class AuthdogVerifier {
       );
     }
 
-    const email = data.user.emails?.[0]?.value ?? null;
+    const email = data.user.emails?.find((e) => e?.value)?.value ?? null;
 
     const remainingSeconds = data.session?.remainingSeconds;
     const expiresAt =

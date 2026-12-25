@@ -64,7 +64,8 @@
               ]
             },
             "issuer": {
-              "type": "string"
+              "type": "string",
+              "description": "May contain {{base}}, as may route bodies."
             },
             "audience": {
               "type": "string"

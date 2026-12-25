@@ -66,7 +66,8 @@ describe("jwt tier conformance vectors", () => {
           const reply = () => {
             res.statusCode = r.status ?? 200;
             res.setHeader("Content-Type", "application/json");
-            res.end(r.rawBody ?? JSON.stringify(r.body ?? {}));
+            const base = `http://${req.headers.host}`;
+            res.end((r.rawBody ?? JSON.stringify(r.body ?? {})).replace(/\{\{base\}\}/g, base));
           };
           if (r.delayMs) setTimeout(reply, r.delayMs);
           else reply();
@@ -126,7 +127,7 @@ describe("jwt tier conformance vectors", () => {
       const verifier = new AuthdogVerifier({
         baseUrl: base,
         mode: c.mode,
-        issuer: c.issuer,
+        issuer: sub(c.issuer),
         audience: c.audience,
         jwksUri: sub(c.jwksUri),
         clockSkewSeconds: c.clockSkewSeconds,

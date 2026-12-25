@@ -59,7 +59,7 @@
     {
       "id": "jwt-valid-es256",
       "description": "ES256 token verifies",
-      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.nUeYoFbc3Jat-g81f-NDA_FinQreTHYNE0ojW82sFrZg4QxNmupJJgx5XRHRSmJzOahA4ibKKX1GiAUCKp2DxQ",
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.qaz1dIE0dwfiRwzCxVocjk-R9cs_Znihui7SZ5QSi16npiCpVOf_iZpqgT1331K7Xb7CG7ZNOA1T-pGrLcE-4w",
       "config": {
         "mode": "jwt",
         "issuer": "https://auth.example.test/oidc/env1",
@@ -519,6 +519,50 @@
       }
     },
     {
+      "id": "jwt-expired-at-skew-boundary",
+      "description": "exp plus skew equal to now is expired (RFC 7519: on or after)",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI1NTQwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.EIQA5sfhIz8nJH9VZAHVCAo4_6-WomlkcnBBhaN5YjVylVAo9Q0slMmIdUHjPDEqkpZKOOcZEPL9rEJ84iU8LcRqWBqiORXaBdrfwrnPGbWOi7idiTMmhdSvGugzmGgusWdG_EzrYIagK6x34bVn7NbQaK6I0bVXbV0vwlidot65671g4YJGxzT2EXJobKieCMOPLMzmG-x-sbmCjEfLzwyQv8NrgaPyEBrIyBIsZatrt3RH73eJ0uNTmtOEDjT2NEiJkTdIfN7RTwP_V1muL7E6xnlnQmhtdpLLQ9AjfaCz5KBR00-xHYVmpKZSjzKlwEZDJEH3aTGh9DBdjB6DgQ",
+      "config": {
+        "mode": "jwt",
+        "issuer": "https://auth.example.test/oidc/env1",
+        "audience": "https://mcp.example.test",
+        "jwksUri": "{{base}}/jwks",
+        "nowEpoch": 1767225600,
+        "clockSkewSeconds": 60
+      },
+      "upstream": {
+        "routes": {
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "authentication_error"
+      }
+    },
+    {
       "id": "jwt-not-yet-valid",
       "description": "nbf in the future is rejected",
       "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIiwibmJmIjoxNzY3MjI5MjAwfQ.EZ4KU4w0-GblOftQ-fonz2_68PgkXrkLixUfnLUvdUhCw2pvWBgel1ljj4jpWCZ1HGcT5CHcieGgyy3AGrBr_CdX7TDQ3nDSAgMU-VE5uaUJeozKPCr5mY9jjdW6gFUbK0jAkqQfh86bu-_Ea2iUzlUzdWXaYGEi3LOt-jcdtji3u1GdXZXPRu3aMG0G79afu4JmSI3rnJ9YYoodMP0QZty1r1fum300y05jHGoQXJlv3R3eaoc5QlpIReBYHq9OOAlGfk82MgWPo-IE8xxbwkJLCNuaMCZol4as0r0OUeTJLpbgv_XsvYYr2YUalR9_TRcCKMSBdQOOv7OP2sewbQ",
@@ -816,7 +860,10 @@
         }
       },
       "expect": {
-        "outcome": "authentication_error"
+        "outcome": "authentication_error",
+        "requestsTo": {
+          "/jwks": 0
+        }
       }
     },
     {
@@ -859,7 +906,10 @@
         }
       },
       "expect": {
-        "outcome": "authentication_error"
+        "outcome": "authentication_error",
+        "requestsTo": {
+          "/jwks": 0
+        }
       }
     },
     {
@@ -925,7 +975,10 @@
         }
       },
       "expect": {
-        "outcome": "authentication_error"
+        "outcome": "authentication_error",
+        "requestsTo": {
+          "/jwks": 0
+        }
       }
     },
     {
@@ -3077,6 +3130,390 @@
       "expectAfter": {
         "requestsTo": {
           "/v1/userinfo": 2
+        }
+      }
+    },
+    {
+      "id": "discovery-uses-jwks-uri",
+      "description": "keys come from the discovered jwks_uri",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.Mhy9Q8_He4oj84zkhpmBf1q7B_OZHBY88ROXbSH8_K5DJ6xKC8o66uWU_aMl6-pF6eSlY3j55VR5Xba75jhuzEafvZT--iqoqmqyb-cXuMzN68DvJl6aJiGydeSP3xuAX_tkFzhuNNoYuyA6bRqbsJQDxrGjsR1To7No1EAqkn2SC2ZpjNdoNw9IT0GmgcqkuuyYuBl5Bni_auLx850Jys3G8kO2RqR3k2KMyiJK0Wj8GXlkhMM_c6nYqjfjr8Uksw_ld3dtLHU4fg_tVb8ZYULB1FkjAAsO38GBVjujrgSkXAMpd1VwKBWRNB_Bk62BKwZFy1JM2nEfDdgtatfojg",
+      "config": {
+        "mode": "jwt",
+        "issuer": "{{base}}",
+        "audience": "https://mcp.example.test",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/.well-known/openid-configuration": {
+            "status": 200,
+            "body": {
+              "issuer": "{{base}}",
+              "jwks_uri": "{{base}}/jwks"
+            }
+          },
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          },
+          "/.well-known/jwks.json": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "authentication_error",
+        "requestsTo": {
+          "/.well-known/openid-configuration": 1,
+          "/jwks": 1,
+          "/.well-known/jwks.json": 0
+        }
+      }
+    },
+    {
+      "id": "discovery-omits-jwks-uri",
+      "description": "discovery without jwks_uri falls back to {issuer}/.well-known/jwks.json",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.Mhy9Q8_He4oj84zkhpmBf1q7B_OZHBY88ROXbSH8_K5DJ6xKC8o66uWU_aMl6-pF6eSlY3j55VR5Xba75jhuzEafvZT--iqoqmqyb-cXuMzN68DvJl6aJiGydeSP3xuAX_tkFzhuNNoYuyA6bRqbsJQDxrGjsR1To7No1EAqkn2SC2ZpjNdoNw9IT0GmgcqkuuyYuBl5Bni_auLx850Jys3G8kO2RqR3k2KMyiJK0Wj8GXlkhMM_c6nYqjfjr8Uksw_ld3dtLHU4fg_tVb8ZYULB1FkjAAsO38GBVjujrgSkXAMpd1VwKBWRNB_Bk62BKwZFy1JM2nEfDdgtatfojg",
+      "config": {
+        "mode": "jwt",
+        "issuer": "{{base}}",
+        "audience": "https://mcp.example.test",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/.well-known/openid-configuration": {
+            "status": 200,
+            "body": {
+              "issuer": "{{base}}"
+            }
+          },
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          },
+          "/.well-known/jwks.json": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "authentication_error",
+        "requestsTo": {
+          "/.well-known/openid-configuration": 1,
+          "/jwks": 0,
+          "/.well-known/jwks.json": 1
+        }
+      }
+    },
+    {
+      "id": "discovery-missing-issuer",
+      "description": "a discovery document that names no issuer is not trusted",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.Mhy9Q8_He4oj84zkhpmBf1q7B_OZHBY88ROXbSH8_K5DJ6xKC8o66uWU_aMl6-pF6eSlY3j55VR5Xba75jhuzEafvZT--iqoqmqyb-cXuMzN68DvJl6aJiGydeSP3xuAX_tkFzhuNNoYuyA6bRqbsJQDxrGjsR1To7No1EAqkn2SC2ZpjNdoNw9IT0GmgcqkuuyYuBl5Bni_auLx850Jys3G8kO2RqR3k2KMyiJK0Wj8GXlkhMM_c6nYqjfjr8Uksw_ld3dtLHU4fg_tVb8ZYULB1FkjAAsO38GBVjujrgSkXAMpd1VwKBWRNB_Bk62BKwZFy1JM2nEfDdgtatfojg",
+      "config": {
+        "mode": "jwt",
+        "issuer": "{{base}}",
+        "audience": "https://mcp.example.test",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/.well-known/openid-configuration": {
+            "status": 200,
+            "body": {
+              "jwks_uri": "{{base}}/jwks"
+            }
+          },
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          },
+          "/.well-known/jwks.json": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "api_error",
+        "requestsTo": {
+          "/.well-known/openid-configuration": 1,
+          "/jwks": 0,
+          "/.well-known/jwks.json": 0
+        }
+      }
+    },
+    {
+      "id": "discovery-issuer-mismatch",
+      "description": "a discovery document for another issuer is not trusted",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.Mhy9Q8_He4oj84zkhpmBf1q7B_OZHBY88ROXbSH8_K5DJ6xKC8o66uWU_aMl6-pF6eSlY3j55VR5Xba75jhuzEafvZT--iqoqmqyb-cXuMzN68DvJl6aJiGydeSP3xuAX_tkFzhuNNoYuyA6bRqbsJQDxrGjsR1To7No1EAqkn2SC2ZpjNdoNw9IT0GmgcqkuuyYuBl5Bni_auLx850Jys3G8kO2RqR3k2KMyiJK0Wj8GXlkhMM_c6nYqjfjr8Uksw_ld3dtLHU4fg_tVb8ZYULB1FkjAAsO38GBVjujrgSkXAMpd1VwKBWRNB_Bk62BKwZFy1JM2nEfDdgtatfojg",
+      "config": {
+        "mode": "jwt",
+        "issuer": "{{base}}",
+        "audience": "https://mcp.example.test",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/.well-known/openid-configuration": {
+            "status": 200,
+            "body": {
+              "issuer": "https://evil.example.test",
+              "jwks_uri": "{{base}}/jwks"
+            }
+          },
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          },
+          "/.well-known/jwks.json": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "api_error",
+        "requestsTo": {
+          "/.well-known/openid-configuration": 1,
+          "/jwks": 0,
+          "/.well-known/jwks.json": 0
+        }
+      }
+    },
+    {
+      "id": "discovery-unreachable",
+      "description": "a failed discovery fails closed and does not guess a JWKS URL",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiYXQrand0In0.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS50ZXN0L29pZGMvZW52MSIsImF1ZCI6Imh0dHBzOi8vbWNwLmV4YW1wbGUudGVzdCIsInN1YiI6InVzZXItMSIsImlhdCI6MTc2NzIyNTU0MCwiZXhwIjoxNzY3MjI5MjAwLCJzY29wZSI6InJlYWQgd3JpdGUiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJqZG9lIiwiZW1haWwiOiJqYW5lQGV4YW1wbGUuY29tIn0.Mhy9Q8_He4oj84zkhpmBf1q7B_OZHBY88ROXbSH8_K5DJ6xKC8o66uWU_aMl6-pF6eSlY3j55VR5Xba75jhuzEafvZT--iqoqmqyb-cXuMzN68DvJl6aJiGydeSP3xuAX_tkFzhuNNoYuyA6bRqbsJQDxrGjsR1To7No1EAqkn2SC2ZpjNdoNw9IT0GmgcqkuuyYuBl5Bni_auLx850Jys3G8kO2RqR3k2KMyiJK0Wj8GXlkhMM_c6nYqjfjr8Uksw_ld3dtLHU4fg_tVb8ZYULB1FkjAAsO38GBVjujrgSkXAMpd1VwKBWRNB_Bk62BKwZFy1JM2nEfDdgtatfojg",
+      "config": {
+        "mode": "jwt",
+        "issuer": "{{base}}",
+        "audience": "https://mcp.example.test",
+        "nowEpoch": 1767225600
+      },
+      "upstream": {
+        "routes": {
+          "/.well-known/openid-configuration": {
+            "status": 500,
+            "rawBody": "down"
+          },
+          "/jwks": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          },
+          "/.well-known/jwks.json": {
+            "status": 200,
+            "body": {
+              "keys": [
+                {
+                  "kty": "RSA",
+                  "n": "kdUva0N-hlfo2x6Pun7tzmrb8OycEpU1vs3G122qGL_NcKJG8uaQM9uWrMqsOcK4AJazzwbdsEjXIrbcLREqbDDoYhR1PYiakGhJFG_5QoDZekVbeCyT4hXvN_xXrOv1FIMZiuJEXjl2_jTtU068AzNslWgviLA-jXNKDq-DFch-D1huQrIsyN1VRQJy0zcyL3NDapVqnc483mo_B5ZCVngSP0wow06L0sOyEJsesR4s1AD-PY6MeE81SwLLZAHDSyzZdf1pJaFwCfAQVKStQS7viaqR7cJ62bRW02U8DYfPEQ7YdsoKivfJKsoLf2MWRdkn2-EzJMzT-Uc4XRd_TQ",
+                  "e": "AQAB",
+                  "kid": "rsa-1",
+                  "alg": "RS256",
+                  "use": "sig"
+                },
+                {
+                  "kty": "EC",
+                  "x": "J-vrxChIF-jz3drua2nPRZmGgMA1TB9FJR87VULLq98",
+                  "y": "gOtRRLMZXo7E2Kq6HZaiD5Aq0korQCAG5Tl16kiYsF4",
+                  "crv": "P-256",
+                  "kid": "ec-1",
+                  "alg": "ES256",
+                  "use": "sig"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "api_error",
+        "requestsTo": {
+          "/.well-known/openid-configuration": 1,
+          "/.well-known/jwks.json": 0
         }
       }
     }

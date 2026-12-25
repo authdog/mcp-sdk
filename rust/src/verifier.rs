@@ -12,7 +12,7 @@ use std::str::FromStr;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-const USER_AGENT: &str = "authdog-mcp-rust-sdk/0.1.0";
+const USER_AGENT: &str = concat!("authdog-mcp-rust-sdk/", env!("CARGO_PKG_VERSION"));
 const USERINFO_CACHE_MAX: usize = 1000;
 
 /// How tokens are verified.
@@ -29,12 +29,24 @@ pub enum VerifierMode {
 }
 
 /// Opt-in RFC 7662 introspection for opaque tokens.
-#[derive(Debug, Clone)]
+///
+/// `Debug` redacts the client secret.
+#[derive(Clone)]
 pub struct IntrospectionConfig {
     /// Defaults to `{issuer}/introspect`.
     pub endpoint: Option<String>,
     pub client_id: String,
     pub client_secret: String,
+}
+
+impl std::fmt::Debug for IntrospectionConfig {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("IntrospectionConfig")
+            .field("endpoint", &self.endpoint)
+            .field("client_id", &self.client_id)
+            .field("client_secret", &"<redacted>")
+            .finish()
+    }
 }
 
 /// Configuration for the Authdog MCP bearer-token verifier.
@@ -91,13 +103,7 @@ impl std::fmt::Debug for VerifierConfig {
             .field("jwks_cache_ttl", &self.jwks_cache_ttl)
             .field("jwks_cooldown", &self.jwks_cooldown)
             .field("userinfo_cache_ttl", &self.userinfo_cache_ttl)
-            .field(
-                "introspection",
-                &self
-                    .introspection
-                    .as_ref()
-                    .map(|i| (&i.endpoint, &i.client_id)),
-            )
+            .field("introspection", &self.introspection)
             .finish()
     }
 }
@@ -334,6 +340,10 @@ impl AuthdogVerifier {
     async fn verify_via_userinfo(&self, access_token: &str) -> Result<AuthInfo, AuthdogError> {
         let url = format!("{}/v1/userinfo", self.base_url);
         let auth = format!("Bearer {}", access_token);
+        // Upstream text may echo the request; keep the token out of messages.
+        let api_error = |message: String| {
+            AuthdogError::from(APIError::new(message.replace(access_token, "[redacted]")))
+        };
 
         let response = self
             .http
@@ -341,9 +351,9 @@ impl AuthdogVerifier {
             .await
             .map_err(|e| {
                 if e.is_timeout() {
-                    AuthdogError::from(APIError::new(format!("Request timed out: {}", e)))
+                    api_error(format!("Request timed out: {}", e))
                 } else {
-                    AuthdogError::from(APIError::new(format!("Request failed: {}", e)))
+                    api_error(format!("Request failed: {}", e))
                 }
             })?;
 
@@ -355,16 +365,14 @@ impl AuthdogVerifier {
         }
 
         if !(200..300).contains(&response.status) {
-            return Err(APIError::new(format!(
+            return Err(api_error(format!(
                 "HTTP error {}: {}",
                 response.status, response.body
-            ))
-            .into());
+            )));
         }
 
-        let data: UserInfoResponse = serde_json::from_str(&response.body).map_err(|e| {
-            AuthdogError::from(APIError::new(format!("Invalid JSON response: {}", e)))
-        })?;
+        let data: UserInfoResponse = serde_json::from_str(&response.body)
+            .map_err(|e| api_error(format!("Invalid JSON response: {}", e)))?;
 
         if data.user.id.is_empty() {
             return Err(APIError::new(

@@ -128,7 +128,9 @@ pub struct ErrorResponse {
 /// This is the MCP-facing shape: the fields an MCP server needs to authorize a
 /// request. It is derived from the userinfo payload, from the claims of a
 /// locally verified JWT, or from an introspection response.
-#[derive(Debug, Clone)]
+///
+/// `Debug` redacts the token.
+#[derive(Clone)]
 pub struct AuthInfo {
     /// The bearer access token that was verified.
     pub token: String,
@@ -152,6 +154,21 @@ pub struct AuthInfo {
     /// The verified JWT claims or the introspection response. `None` on the
     /// userinfo path.
     pub claims: Option<serde_json::Map<String, serde_json::Value>>,
+}
+
+impl std::fmt::Debug for AuthInfo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AuthInfo")
+            .field("token", &"<redacted>")
+            .field("subject", &self.subject)
+            .field("username", &self.username)
+            .field("email", &self.email)
+            .field("scopes", &self.scopes)
+            .field("expires_at", &self.expires_at)
+            .field("user", &self.user)
+            .field("claims", &self.claims)
+            .finish()
+    }
 }
 
 impl AuthInfo {
