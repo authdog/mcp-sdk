@@ -9,6 +9,7 @@ These SDKs let you protect an MCP server with Authdog: verify the bearer access 
 [![Node.js](https://github.com/authdog/mcp-sdk/actions/workflows/node-test.yml/badge.svg)](https://github.com/authdog/mcp-sdk/actions/workflows/node-test.yml)
 [![Go](https://github.com/authdog/mcp-sdk/actions/workflows/go-test.yml/badge.svg)](https://github.com/authdog/mcp-sdk/actions/workflows/go-test.yml)
 [![Rust](https://github.com/authdog/mcp-sdk/actions/workflows/rust-test.yml/badge.svg)](https://github.com/authdog/mcp-sdk/actions/workflows/rust-test.yml)
+[![Guard](https://github.com/authdog/mcp-sdk/actions/workflows/guard-test.yml/badge.svg)](https://github.com/authdog/mcp-sdk/actions/workflows/guard-test.yml)
 
 ## SDKs
 
@@ -17,6 +18,10 @@ These SDKs let you protect an MCP server with Authdog: verify the bearer access 
 | Node.js / TypeScript | [`node/`](./node/) | [README](./node/README.md) |
 | Go | [`go/`](./go/) | [README](./go/README.md) |
 | Rust | [`rust/`](./rust/) | [README](./rust/README.md) |
+
+## Runtime guard
+
+The SDKs above tell you who is calling. [`guard/`](./guard/) (`@authdog/mcp-guard`, TypeScript) goes further and decides what that caller may do: it checks the agent against your trust store, asks for a decision on every tool call, and reports calls and refusals. [README](./guard/README.md).
 
 ## How it works
 

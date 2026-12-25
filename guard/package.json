@@ -1,0 +1,85 @@
+{
+  "name": "@authdog/mcp-guard",
+  "version": "0.1.0",
+  "description": "Authdog SDK for securing Model Context Protocol (MCP) servers: token verification, trust-store enforcement, per-tool authorization, and tool-call telemetry.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./auth": {
+      "types": "./dist/auth.d.ts",
+      "import": "./dist/auth.js"
+    },
+    "./provider": {
+      "types": "./dist/provider.d.ts",
+      "import": "./dist/provider.js"
+    },
+    "./trustStore": {
+      "types": "./dist/trustStore.d.ts",
+      "import": "./dist/trustStore.js"
+    },
+    "./authorize": {
+      "types": "./dist/authorize.d.ts",
+      "import": "./dist/authorize.js"
+    },
+    "./limits": {
+      "types": "./dist/limits.d.ts",
+      "import": "./dist/limits.js"
+    },
+    "./telemetry": {
+      "types": "./dist/telemetry.d.ts",
+      "import": "./dist/telemetry.js"
+    },
+    "./toolManifest": {
+      "types": "./dist/toolManifest.d.ts",
+      "import": "./dist/toolManifest.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "authdog",
+    "oauth",
+    "authorization",
+    "ai-agents",
+    "security"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/authdog/mcp-sdk.git",
+    "directory": "guard"
+  },
+  "dependencies": {
+    "keylab": "^0.1.42"
+  },
+  "homepage": "https://authdog.com/docs/mcp-sdk",
+  "bugs": "https://github.com/authdog/mcp-sdk/issues",
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.4"
+  }
+}
