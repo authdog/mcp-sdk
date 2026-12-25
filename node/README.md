@@ -5,10 +5,19 @@ Node.js SDK for verifying [Authdog](https://authdog.com) bearer tokens in
 
 ## Installation
 
+The package is not on npm yet. Build it from a clone and install the archive:
+
 ```bash
-deno add npm:@authdog/mcp-sdk
-# or, with another package manager: npm install @authdog/mcp-sdk
+git clone https://github.com/authdog/mcp-sdk
+cd mcp-sdk/node && npm install && npm pack
+cd /path/to/your-server && npm install /path/to/mcp-sdk/node/authdog-mcp-sdk-0.2.0.tgz
 ```
+
+Install the archive, not the `node/` directory: npm links a directory, which
+loads a second copy of the MCP SDK, and `requireBearerAuth` then answers 500
+instead of 401 for a rejected token.
+
+Requires Node.js 20 or newer. The package is ESM only.
 
 ## Usage
 
@@ -108,10 +117,10 @@ new AuthdogVerifier(config: AuthdogVerifierConfig)
 
 ##### `verifyToken(accessToken: string, signal?: AbortSignal): Promise<AuthInfo>`
 
-Verify a bearer token by calling `GET {baseUrl}/v1/userinfo` with an
-`Authorization: Bearer <accessToken>` header. Pass an `AbortSignal` to cancel
-the in-flight request (e.g. when the incoming MCP request is itself
-cancelled). Throws `AuthenticationError` immediately, without making a
+Verify a bearer token: locally when `issuer` is set and the token is a JWT,
+otherwise by introspection (if configured) or `GET {baseUrl}/v1/userinfo`. Pass
+an `AbortSignal` to stop waiting, for example when the incoming MCP request is
+itself cancelled; that throws an `APIError`. Throws `AuthenticationError` immediately, without making a
 request, if `accessToken` is empty or blank.
 
 **Returns:** `Promise<AuthInfo>`
@@ -119,11 +128,11 @@ request, if `accessToken` is empty or blank.
 ```typescript
 interface AuthInfo {
   token: string;
-  subject: string;        // user.id
-  username: string;       // user.userName
-  email: string | null;   // first user.emails[].value, or null
-  scopes: string[];       // [] (userinfo does not return scopes yet)
-  expiresAt: Date | null; // now + session.remainingSeconds, or null
+  subject: string;        // user.id, or the sub claim
+  username: string;       // user.userName, or a username claim, else sub
+  email: string | null;   // first non-empty email, or null
+  scopes: string[];       // from the token or introspection; [] for userinfo
+  expiresAt: Date | null; // exp claim, or now + session.remainingSeconds, or null
   user: UserInfoResponse['user'] | null; // null when verified locally from a JWT
   claims?: Record<string, unknown>;      // verified JWT claims (local verification only)
 }
@@ -131,7 +140,7 @@ interface AuthInfo {
 
 **Throws:**
 - `AuthenticationError` — when the token is invalid or expired (HTTP 401)
-- `APIError` — for other non-2xx responses or transport errors
+- `APIError` — when verification could not be completed
 
 ### Local JWT verification
 
@@ -149,8 +158,8 @@ const verifier = new AuthdogVerifier({
 ```
 
 - `mode: "auto"` (default): JWT-shaped tokens are verified locally when
-  `issuer` is set; other tokens go through userinfo. Without `issuer` this is
-  the 0.1.0 behavior.
+  `issuer` is set; other tokens go through userinfo. Without `issuer`
+  every token does.
 - `mode: "jwt"`: local verification only; opaque tokens are rejected.
   Requires `issuer`.
 - `mode: "userinfo"`: always call userinfo.
@@ -212,8 +221,11 @@ reached and no key is cached, verification fails with `APIError` (fail closed).
 ## Exceptions
 
 - `AuthdogError`: Base exception for all Authdog SDK errors
-- `AuthenticationError`: Raised when authentication fails (401 responses)
-- `APIError`: Raised when API requests fail
+- `AuthenticationError`: The token was rejected (answer 401)
+- `InsufficientScopeError`: The token lacks required scopes (answer 403)
+- `APIError`: Verification could not be completed (answer 503)
+
+No error message contains the bearer token.
 
 ## Development
 

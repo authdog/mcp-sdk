@@ -153,7 +153,8 @@ impl JwtVerifier {
             .get("exp")
             .and_then(|v| v.as_f64())
             .ok_or_else(rejected)?;
-        if now > exp + skew {
+        // RFC 7519: a token must not be accepted on or after `exp`.
+        if now >= exp + skew {
             return Err(rejected());
         }
         if let Some(nbf) = claims.get("nbf") {
@@ -203,16 +204,13 @@ impl JwtVerifier {
             return Err(failed());
         }
         let doc: Value = serde_json::from_str(&resp.body).map_err(|_| failed())?;
-        let jwks_uri = doc
-            .get("jwks_uri")
-            .and_then(|v| v.as_str())
-            .ok_or_else(failed)?;
-        if let Some(reported) = doc.get("issuer").and_then(|v| v.as_str()) {
-            if reported.trim_end_matches('/') != issuer {
-                return Err(failed());
-            }
+        // The document must name this issuer (OIDC Discovery 4.3).
+        let reported = doc.get("issuer").and_then(|v| v.as_str());
+        if reported.map(|r| r.trim_end_matches('/')) != Some(issuer.as_str()) {
+            return Err(failed());
         }
-        Ok(jwks_uri.to_string())
+        Ok(non_empty_str(doc.get("jwks_uri"))
+            .unwrap_or_else(|| format!("{issuer}/.well-known/jwks.json")))
     }
 }
 

@@ -3,6 +3,7 @@ import { createLocalJWKSet, jwtVerify } from "jose";
 import { JwksStore } from "./jwks.js";
 import { APIError, AuthenticationError } from "./exceptions.js";
 import { withRetry } from "./retry.js";
+import { abortable } from "./abort.js";
 import { AuthInfo, AuthdogVerifierConfig } from "./types.js";
 
 const DEFAULT_ALGORITHMS = ["RS256", "ES256", "EdDSA"];
@@ -17,12 +18,11 @@ export function looksLikeJwt(token: string): boolean {
   return JWT_SHAPE.test(token);
 }
 
-function headerKid(token: string): string | undefined {
+function parseHeader(token: string): { alg?: unknown; kid?: unknown } {
   try {
-    const header = JSON.parse(Buffer.from(token.split(".")[0], "base64url").toString("utf8"));
-    return typeof header?.kid === "string" ? header.kid : undefined;
+    return JSON.parse(Buffer.from(token.split(".")[0], "base64url").toString("utf8")) ?? {};
   } catch {
-    return undefined;
+    return {};
   }
 }
 
@@ -47,9 +47,17 @@ export class JwtVerifier {
     }
   }
 
-  async verify(token: string): Promise<AuthInfo> {
-    const store = await this.getStore();
-    const keys = await store.keysFor(headerKid(token));
+  async verify(token: string, signal?: AbortSignal): Promise<AuthInfo> {
+    // Reject what can be rejected without the network: opaque tokens,
+    // unreadable headers and disallowed algorithms (none, HMAC, ...).
+    const { alg, kid } = parseHeader(token);
+    if (!looksLikeJwt(token) || typeof alg !== "string" || !this.algorithms.includes(alg)) {
+      throw new AuthenticationError("Invalid or expired token");
+    }
+    const keys = await abortable(
+      this.getStore().then((store) => store.keysFor(typeof kid === "string" ? kid : undefined)),
+      signal,
+    );
     let payload: Record<string, unknown>;
     try {
       const result = await jwtVerify(token, createLocalJWKSet({ keys: keys as never[] }), {
@@ -92,11 +100,14 @@ export class JwtVerifier {
           () => axios.get(`${issuer}/.well-known/openid-configuration`, { timeout: timeoutMs }),
           this.config,
         );
-        if (!data || typeof data.jwks_uri !== "string") throw new Error("missing jwks_uri");
-        if (typeof data.issuer === "string" && data.issuer.replace(/\/+$/, "") !== issuer) {
+        // The document must name this issuer (OIDC Discovery 4.3).
+        if (typeof data?.issuer !== "string" || data.issuer.replace(/\/+$/, "") !== issuer) {
           throw new Error("issuer mismatch");
         }
-        jwksUri = data.jwks_uri;
+        jwksUri =
+          typeof data.jwks_uri === "string" && data.jwks_uri
+            ? data.jwks_uri
+            : `${issuer}/.well-known/jwks.json`;
       } catch {
         throw new APIError("OIDC discovery failed for the configured issuer");
       }

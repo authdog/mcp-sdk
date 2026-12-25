@@ -105,4 +105,56 @@ describe("local JWT verification", () => {
     await expect(verifier.verifyToken(forged)).rejects.toBeInstanceOf(AuthenticationError);
     expect(p).toBeTruthy();
   });
+
+  it("falls back to {issuer}/.well-known/jwks.json only when discovery omits jwks_uri", async () => {
+    const jwks = await (await fetch(`${base}/oidc/env1/jwks`)).json();
+    const stub = createServer((req, res) => {
+      const self = `http://${req.headers.host}`;
+      res.setHeader("Content-Type", "application/json");
+      if (req.url === "/.well-known/openid-configuration") res.end(JSON.stringify({ issuer: self }));
+      else if (req.url === "/.well-known/jwks.json") res.end(JSON.stringify(jwks));
+      else res.writeHead(404).end();
+    });
+    await new Promise<void>((r) => stub.listen(0, "127.0.0.1", r));
+    const saved = issuer;
+    try {
+      issuer = `http://127.0.0.1:${(stub.address() as AddressInfo).port}`;
+      const verifier = new AuthdogVerifier({ baseUrl: base, issuer });
+      expect((await verifier.verifyToken(await token())).subject).toBe("user-1");
+    } finally {
+      issuer = saved;
+      stub.closeAllConnections();
+      stub.close();
+    }
+  });
+
+  it("honors an AbortSignal without disturbing other callers", async () => {
+    let release = () => {};
+    const gate = new Promise<void>((r) => (release = r));
+    const jwks = await (await fetch(`${base}/oidc/env1/jwks`)).text();
+    let fetches = 0;
+    const slow = createServer(async (_req, res) => {
+      fetches++;
+      await gate;
+      res.end(jwks);
+    });
+    await new Promise<void>((r) => slow.listen(0, "127.0.0.1", r));
+    try {
+      const jwksUri = `http://127.0.0.1:${(slow.address() as AddressInfo).port}/jwks`;
+      const verifier = new AuthdogVerifier({ baseUrl: base, issuer, jwksUri });
+      const controller = new AbortController();
+      const cancelled = verifier.verifyToken(await token(), controller.signal);
+      const patient = verifier.verifyToken(await token());
+      controller.abort();
+      await expect(cancelled).rejects.toBeInstanceOf(APIError);
+      release();
+      expect((await patient).subject).toBe("user-1");
+      expect(fetches).toBe(1);
+      await expect(verifier.verifyToken(await token(), AbortSignal.abort())).rejects.toBeInstanceOf(APIError);
+    } finally {
+      release();
+      slow.closeAllConnections();
+      slow.close();
+    }
+  });
 });

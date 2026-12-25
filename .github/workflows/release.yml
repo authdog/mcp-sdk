@@ -1,0 +1,140 @@
+name: Release
+
+# Publishing is a deliberate act: run this by hand from main. It is a dry run
+# unless you clear the box. See RELEASING.md.
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: What to release
+        type: choice
+        options: [node, guard, rust, go]
+        required: true
+      dry_run:
+        description: Check and package only; publish nothing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.package }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: ${{ inputs.package }}${{ inputs.dry_run && ' (dry run)' || '' }}
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Add required reviewers to this environment to gate every publish.
+    environment: release
+    permissions:
+      contents: write   # tag and GitHub release
+      id-token: write   # npm provenance
+    env:
+      PACKAGE: ${{ inputs.package }}
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - name: Resolve version
+      id: version
+      run: |
+        case "$PACKAGE" in
+          node|guard) version=$(jq -r .version "$PACKAGE/package.json") ;;
+          rust) version=$(sed -n 's/^version = "\(.*\)"/\1/p' rust/Cargo.toml | head -1) ;;
+          go) version=$(sed -n 's/^const Version = "\(.*\)"/\1/p' go/version.go) ;;
+        esac
+        test -n "$version"
+        if git rev-parse -q --verify "refs/tags/$PACKAGE/v$version"; then
+          echo "::error::$PACKAGE/v$version is already released"; exit 1
+        fi
+        if ! grep -q "^## $version" "$PACKAGE/CHANGELOG.md"; then
+          echo "::error::$PACKAGE/CHANGELOG.md has no section for $version"; exit 1
+        fi
+        awk -v v="$version" '/^## /{on = ($2 == v); next} on' "$PACKAGE/CHANGELOG.md" > "$RUNNER_TEMP/notes.md"
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        echo "tag=$PACKAGE/v$version" >> "$GITHUB_OUTPUT"
+
+    - name: Setup Node.js
+      if: inputs.package == 'node' || inputs.package == 'guard'
+      uses: actions/setup-node@v7
+      with:
+        node-version: 24
+        registry-url: https://registry.npmjs.org
+
+    - name: Setup Go
+      if: inputs.package == 'go'
+      uses: actions/setup-go@v7
+      with:
+        go-version-file: go/mcpadapter/go.mod
+        cache-dependency-path: go/mcpadapter/go.sum
+
+    - name: Setup Rust
+      if: inputs.package == 'rust'
+      run: |
+        toolchain=$(sed -n 's/^rust = "\(.*\)"/\1/p' .prototools)
+        rustup toolchain install --profile minimal "$toolchain"
+        rustup default "$toolchain"
+
+    - name: Test and package
+      run: |
+        mkdir -p "$RUNNER_TEMP/dist"
+        case "$PACKAGE" in
+          node)  cd node && npm install --no-package-lock && npm test && npm pack --pack-destination "$RUNNER_TEMP/dist" ;;
+          guard) cd guard && npm ci && npm run typecheck && npm test && npm pack --pack-destination "$RUNNER_TEMP/dist" ;;
+          rust)  cd rust && cargo test --all-features && cargo package && cp target/package/*.crate "$RUNNER_TEMP/dist/" ;;
+          go)
+            # The adapter must require exactly the core version released with it.
+            grep -q "authdog/mcp-sdk/go v${{ steps.version.outputs.version }}$" go/mcpadapter/go.mod
+            cd go && go test ./... && cd mcpadapter && go test ./... ;;
+        esac
+
+    - name: Generate SBOM
+      uses: anchore/sbom-action@v0
+      with:
+        path: ${{ inputs.package }}
+        format: spdx-json
+        output-file: ${{ runner.temp }}/dist/sbom-${{ inputs.package }}.spdx.json
+        upload-artifact: false
+        upload-release-assets: false
+
+    - name: Upload package
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ inputs.package }}-${{ steps.version.outputs.version }}
+        path: ${{ runner.temp }}/dist/
+
+    - name: Publish to npm
+      if: ${{ !inputs.dry_run && (inputs.package == 'node' || inputs.package == 'guard') }}
+      env:
+        NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      run: npm publish "$RUNNER_TEMP"/dist/*.tgz --access public --provenance
+
+    - name: Publish to crates.io
+      if: ${{ !inputs.dry_run && inputs.package == 'rust' }}
+      working-directory: rust
+      env:
+        CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+      run: cargo publish
+
+    - name: Tag and create the GitHub release
+      # For Go the tags are the publication: the proxy serves them forever.
+      if: ${{ !inputs.dry_run }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ steps.version.outputs.tag }}
+        VERSION: ${{ steps.version.outputs.version }}
+      run: |
+        git tag "$TAG"
+        tags=("$TAG")
+        if [ "$PACKAGE" = go ]; then
+          git tag "go/mcpadapter/v$VERSION"
+          tags+=("go/mcpadapter/v$VERSION")
+        fi
+        git push origin "${tags[@]}"
+        gh release create "$TAG" --verify-tag --title "$PACKAGE v$VERSION" --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP"/dist/*

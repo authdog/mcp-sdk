@@ -29,6 +29,10 @@ test:
 lint:
     moon run :lint
 
+# Run an example server end to end, e.g. `just smoke ./my-server-binary`
+smoke *command:
+    node examples/smoke.mjs {{command}}
+
 # Run build, test and lint across the whole repo
 check: build test lint
 
@@ -59,7 +63,7 @@ format:
 # Remove build artifacts and moon cache
 clean:
     moon clean
-    rm -rf node/dist node/coverage rust/target
+    rm -rf node/dist node/coverage rust/target examples/rust/target
 
 # Print the moon project + task graph
 graph:

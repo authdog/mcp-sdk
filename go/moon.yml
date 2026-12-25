@@ -43,7 +43,7 @@ tasks:
       - '@group(configs)'
 
   fmt:
-    command: 'gofmt -s -l .'
+    script: 'files=$(gofmt -s -l .); echo "$files"; test -z "$files"'
     inputs:
       - '@group(sources)'
 

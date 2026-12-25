@@ -10,6 +10,9 @@ import (
 )
 
 func TestNewConfigErrors(t *testing.T) {
+	if _, err := New(VerifierConfig{BaseURL: "  "}); err == nil {
+		t.Error("a blank BaseURL must fail")
+	}
 	if _, err := New(VerifierConfig{BaseURL: "http://x", Mode: ModeJWT}); err == nil {
 		t.Error("mode jwt without issuer must fail")
 	}

@@ -25,8 +25,7 @@ a claim.
 5. For error outcomes, the message must not contain the token unless
    `messageMustNotContainToken` is `false`.
 
-Outcomes map to each language's error taxonomy (see
-`specs/001-production-grade-verification/contracts/auth-info.md`):
+Outcomes map to each language's error taxonomy:
 `authentication_error` is the rejected-token error, `api_error` is every other
 failure.
 
@@ -46,7 +45,7 @@ Vectors use obviously fake tokens only. Never add a real credential.
 
 ## Parity matrix
 
-| SDK | baseline (18) | jwt tier (50) | pure tier (20) |
+| SDK | baseline (22) | jwt tier (56) | pure tier (20) |
 | --- | --- | --- | --- |
 | Node.js | pass | pass | pass |
 | Go | pass | pass | pass |

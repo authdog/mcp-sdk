@@ -52,6 +52,8 @@ fn respond(stream: &mut std::net::TcpStream, r: &Value) {
 fn serve(routes: Value) -> (String, Hits) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());
+    let routes: Value =
+        serde_json::from_str(&routes.to_string().replace("{{base}}", &url)).unwrap();
     let hits: Hits = Arc::new(Mutex::new(HashMap::new()));
     let hits_thread = hits.clone();
     std::thread::spawn(move || {
@@ -206,7 +208,7 @@ async fn conformance_jwt_vectors() {
 
         let mut config = VerifierConfig {
             base_url: base.clone(),
-            issuer: c["issuer"].as_str().map(String::from),
+            issuer: substitute(&c["issuer"], &base),
             audience: c["audience"].as_str().map(String::from),
             jwks_uri: substitute(&c["jwksUri"], &base),
             ..VerifierConfig::default()

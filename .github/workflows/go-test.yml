@@ -6,6 +6,7 @@ on:
     branches: [ main, develop ]
     paths:
       - 'go/**'
+      - 'conformance/**'
       - '.github/workflows/go-test.yml'
       - '.moon/workspace.yml'
       - '.moon/toolchain.yml'
@@ -14,10 +15,14 @@ on:
     branches: [ main, develop ]
     paths:
       - 'go/**'
+      - 'conformance/**'
       - '.github/workflows/go-test.yml'
       - '.moon/workspace.yml'
       - '.moon/toolchain.yml'
       - '.prototools'
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -42,8 +47,35 @@ jobs:
     - name: Run vet
       run: moon run go:lint
 
+    - name: Check formatting
+      run: moon run go:fmt
+
     - name: Run tests
       run: moon run go:test
 
     - name: Build
       run: moon run go:build
+
+  mcpadapter:
+    # A nested module: ./... in go/ does not reach it, and it needs a newer Go.
+    name: Test mcpadapter
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: go/mcpadapter
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+
+    - name: Setup Go
+      uses: actions/setup-go@v7
+      with:
+        go-version-file: go/mcpadapter/go.mod
+        cache-dependency-path: go/mcpadapter/go.sum
+
+    - name: Vet
+      run: go vet ./...
+
+    - name: Test
+      run: go test -race ./...

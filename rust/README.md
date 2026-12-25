@@ -3,17 +3,20 @@
 Rust SDK for adding [Authdog](https://authdog.com) authentication to
 [Model Context Protocol (MCP)](https://modelcontextprotocol.io) servers.
 
-It provides a bearer-token verifier that checks an incoming access token against
-an Authdog userinfo endpoint and returns the resolved identity.
+It provides a bearer-token verifier that checks an incoming access token, locally
+against your Authdog issuer's keys or through Authdog's API, and returns the
+resolved identity.
 
 ## Installation
 
-Add this to your `Cargo.toml`:
+The crate is not on crates.io yet. Install it from Git:
 
 ```toml
 [dependencies]
-authdog-mcp = "0.1.0"
+authdog-mcp = { git = "https://github.com/authdog/mcp-sdk" }
 ```
+
+TLS uses rustls, so no system OpenSSL is needed.
 
 ## Usage
 
@@ -70,7 +73,7 @@ the request extensions, where a tool handler reads it from
 `http::request::Parts`. It is behind the `mcp-adapter` Cargo feature (off by
 default; it pulls in `axum` and `tower` — your application brings its own
 `rmcp`):
-`authdog-mcp = { version = "0.1", features = ["mcp-adapter"] }`.
+`authdog-mcp = { git = "https://github.com/authdog/mcp-sdk", features = ["mcp-adapter"] }`.
 
 ```rust
 use authdog_mcp::mcp::AuthdogLayer;
@@ -147,11 +150,11 @@ Creates a verifier with a pooled HTTP client.
 
 #### `async fn verify_token(&self, access_token: &str) -> Result<AuthInfo, AuthdogError>`
 
-Performs `GET {base_url}/v1/userinfo` with `Authorization: Bearer <access_token>`
-and a `User-Agent: authdog-mcp-rust-sdk/0.1.0` header.
+Verifies the token locally when `issuer` is set and it is a JWT, otherwise by
+introspection (if configured) or `GET {base_url}/v1/userinfo`.
 
-- HTTP 401 -> `Err` wrapping an `AuthenticationError`.
-- Other non-2xx responses and transport failures -> `Err` wrapping an `APIError`.
+- The token is rejected -> `Err` of kind `Authentication`.
+- Verification could not be completed -> `Err` of kind `Api`.
 - Success -> the mapped `AuthInfo`.
 
 ### `AuthInfo`
@@ -161,7 +164,7 @@ pub struct AuthInfo {
     pub token: String,                          // the verified access token
     pub subject: String,                        // user.id
     pub username: String,                       // user.userName
-    pub email: Option<String>,                  // first user.emails[].value
+    pub email: Option<String>,                  // first non-empty email
     pub scopes: Vec<String>,                    // `scope`/`scp` claim; empty on the userinfo path
     pub expires_at: Option<DateTime<Utc>>,      // token `exp`, or now + session.remainingSeconds
     pub user: Option<User>,                     // raw user object; None for JWT/introspection
@@ -185,8 +188,8 @@ pub struct AuthInfo {
 
 ## Error Handling
 
-- `AuthenticationError` -- authentication failed (HTTP 401).
-- `APIError` -- the request failed for any other reason.
+- `AuthenticationError` -- the token was rejected.
+- `APIError` -- verification could not be completed.
 - `AuthdogError` -- base error type; both of the above convert into it via
   `From`, and `verify_token` returns it. Call `kind()` (`ErrorKind::Authentication`
   or `ErrorKind::Api`) or `is_authentication()` to tell a rejected token from a

@@ -82,7 +82,10 @@ async fn test_verify_token_success_maps_to_auth_info() {
     Mock::given(method("GET"))
         .and(path("/v1/userinfo"))
         .and(header("Authorization", "Bearer valid-token"))
-        .and(header("User-Agent", "authdog-mcp-rust-sdk/0.1.0"))
+        .and(header(
+            "User-Agent",
+            concat!("authdog-mcp-rust-sdk/", env!("CARGO_PKG_VERSION")),
+        ))
         .respond_with(ResponseTemplate::new(200).set_body_json(userinfo_body()))
         .mount(&mock_server)
         .await;
@@ -214,4 +217,33 @@ async fn test_verify_token_no_emails_yields_none() {
 
     let auth_info = verifier.verify_token("token").await.unwrap();
     assert_eq!(auth_info.email, None);
+}
+
+#[tokio::test]
+async fn debug_output_redacts_secrets() {
+    let config = VerifierConfig {
+        introspection: Some(authdog_mcp::IntrospectionConfig {
+            endpoint: None,
+            client_id: "client-1".into(),
+            client_secret: "fake-client-secret".into(),
+        }),
+        ..VerifierConfig::default()
+    };
+    for text in [format!("{config:?}"), format!("{:?}", config.introspection)] {
+        assert!(text.contains("client-1"));
+        assert!(!text.contains("fake-client-secret"));
+    }
+
+    let info = authdog_mcp::AuthInfo {
+        token: "fake-bearer".into(),
+        subject: "user-1".into(),
+        username: "user-1".into(),
+        email: None,
+        scopes: vec![],
+        expires_at: None,
+        user: None,
+        claims: None,
+    };
+    let text = format!("{info:?}");
+    assert!(text.contains("user-1") && !text.contains("fake-bearer"));
 }

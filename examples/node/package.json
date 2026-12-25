@@ -1,0 +1,16 @@
+{
+  "name": "authdog-mcp-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@authdog/mcp-sdk": "file:../../node",
+    "@modelcontextprotocol/sdk": "^1.32.1",
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -67,7 +67,7 @@ export interface AuthdogVerifierConfig {
   timeout?: number;
   /**
    * How tokens are verified.
-   * - `"userinfo"`: always call `GET /v1/userinfo` (the 0.1.0 behavior).
+   * - `"userinfo"`: always call `GET /v1/userinfo`.
    * - `"jwt"`: verify locally against the issuer's JWKS; opaque tokens are rejected.
    * - `"auto"` (default): JWT-shaped tokens are verified locally when an
    *   `issuer` is configured, everything else goes through userinfo. Without an
@@ -117,13 +117,13 @@ export interface AuthdogVerifierConfig {
 export interface AuthInfo {
   /** The verified access token */
   token: string;
-  /** Subject identifier (the Authdog user id) */
+  /** Subject identifier (`user.id`, or the `sub` claim) */
   subject: string;
   /** The user's username */
   username: string;
   /** The user's primary email, or null if none is present */
   email: string | null;
-  /** Granted scopes (the userinfo endpoint does not return scopes yet) */
+  /** Granted scopes, from the token or introspection; always empty on the userinfo path */
   scopes: string[];
   /** Token/session expiry, or null if unknown */
   expiresAt: Date | null;

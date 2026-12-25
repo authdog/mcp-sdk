@@ -135,7 +135,7 @@ func TestConformanceJWT(t *testing.T) {
 					case resp.RawBody != nil:
 						_, _ = w.Write([]byte(*resp.RawBody))
 					case len(resp.Body) > 0:
-						_, _ = w.Write(resp.Body)
+						_, _ = w.Write([]byte(strings.ReplaceAll(string(resp.Body), "{{base}}", "http://"+r.Host)))
 					default:
 						_, _ = w.Write([]byte("{}"))
 					}
@@ -172,7 +172,7 @@ func TestConformanceJWT(t *testing.T) {
 			cfg := VerifierConfig{
 				BaseURL:          srv.URL,
 				Mode:             Mode(c.Mode),
-				Issuer:           c.Issuer,
+				Issuer:           sub(c.Issuer),
 				Audience:         c.Audience,
 				JWKSURI:          sub(c.JWKSURI),
 				MaxRetries:       c.MaxRetries,

@@ -1,6 +1,6 @@
 {
   "name": "@authdog/mcp-sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Node.js SDK for Authdog authentication in Model Context Protocol (MCP) servers",
   "type": "module",
   "main": "dist/index.js",
@@ -15,7 +15,7 @@
     "lint": "eslint src/**/*.ts",
     "lint:fix": "eslint src/**/*.ts --fix",
     "format": "prettier --write src/**/*.ts",
-    "prepublishOnly": "tsc"
+    "prepack": "tsc"
   },
   "keywords": [
     "authdog",
@@ -28,7 +28,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/authdog/mcp-sdk.git",
+    "url": "git+https://github.com/authdog/mcp-sdk.git",
     "directory": "node"
   },
   "bugs": {
@@ -36,8 +36,8 @@
   },
   "homepage": "https://github.com/authdog/mcp-sdk#readme",
   "dependencies": {
-    "axios": "^1.6.0",
-    "jose": "5.9.6"
+    "axios": "^1.23.0",
+    "jose": "^5.9.6"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.1",
@@ -54,12 +54,17 @@
     "vitest": "^3.2.4"
   },
   "engines": {
-    "node": ">=16.0.0"
+    "node": ">=20"
   },
   "files": [
     "dist/**/*",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "peerDependencies": {
     "@modelcontextprotocol/sdk": ">=1.32.0 <2"
   },

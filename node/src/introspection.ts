@@ -16,6 +16,7 @@ const DEFAULT_TIMEOUT_MS = 10000;
 export async function introspectToken(
   config: AuthdogVerifierConfig,
   token: string,
+  signal?: AbortSignal,
 ): Promise<AuthInfo> {
   const settings = config.introspection!;
   const endpoint =
@@ -32,6 +33,7 @@ export async function introspectToken(
       `token=${encodeURIComponent(token)}&token_type_hint=access_token`,
       {
         timeout: config.timeout || DEFAULT_TIMEOUT_MS,
+        signal,
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
           Accept: "application/json",

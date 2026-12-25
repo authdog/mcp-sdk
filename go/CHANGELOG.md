@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
+
+The first version meant for release. "Breaking" compares with 0.1.0, which was
+only available from source.
 
 ### Added
 - `mcpadapter` nested module (`github.com/authdog/mcp-sdk/go/mcpadapter`,
@@ -24,7 +27,15 @@
   new options can trigger.
 - Dependency: `github.com/golang-jwt/jwt/v5`.
 
+- `Version` constant.
+
+### Fixed
+- An `*APIError` built from an upstream response never contains the bearer token.
+- A discovery document without `jwks_uri` falls back to
+  `{Issuer}/.well-known/jwks.json`.
+
 ### Changed
+- A blank `BaseURL` is an invalid configuration.
 - `AuthInfo.User` is the zero value for locally verified or introspected tokens.
 - `IsAuthenticationError`, `IsAPIError` and `IsAuthdogError` now see through
   wrapped errors.

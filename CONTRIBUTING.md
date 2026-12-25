@@ -8,7 +8,7 @@ Thank you for your interest in contributing to the Authdog MCP SDK! This documen
 - [Getting Started](#getting-started)
 - [Development Setup](#development-setup)
 - [Architecture](#architecture)
-- [Specifications (Spec Kit)](#specifications-spec-kit)
+- [Planning](#planning)
 - [Contributing Guidelines](#contributing-guidelines)
 - [Language-Specific Guidelines](#language-specific-guidelines)
 - [Testing](#testing)
@@ -48,20 +48,15 @@ proto use
 
 Every SDK implements the same small surface so behavior stays consistent across languages:
 
-- **`AuthdogVerifier`** -- constructed with a config (`baseUrl`, optional `timeout`); exposes `verifyToken(accessToken)` which calls `GET /v1/userinfo` with the bearer token and returns an `AuthInfo`.
+- **`AuthdogVerifier`** -- constructed with a config; exposes `verifyToken(accessToken)`, which verifies the token locally (JWT), by introspection, or through `GET /v1/userinfo`, and returns an `AuthInfo`.
 - **`AuthInfo`** -- the verified identity: `token`, `subject` (user id), `username`, `email`, `scopes`, `expiresAt`, and the raw `user` payload.
-- **Errors** -- `AuthdogError` (base), `AuthenticationError` (401 / invalid token), `APIError` (upstream/transport failures).
+- **Errors** -- `AuthdogError` (base), `AuthenticationError` (401 / invalid token), `InsufficientScopeError` (403), `APIError` (upstream/transport failures).
 
 A verified `AuthInfo` is what your MCP server attaches to the request context and authorizes tool/resource calls against. Keep the public API identical across languages; only idioms (naming case, async style) should differ.
 
-## Specifications (Spec Kit)
+## Planning
 
-Non-trivial changes start as a specification, not a pull request.
-
-- The repository rules are in [`.specify/memory/constitution.md`](./.specify/memory/constitution.md). Read them first; plans must pass its Constitution Check.
-- Specs live in `specs/NNN-<purpose>/` (`spec.md`, `plan.md`, `tasks.md`, `research.md`). See [`specs/README.md`](./specs/README.md) for the workflow and the `/speckit-*` skills.
-- A multi-wave program folder is named for what its waves accomplish, and its branch uses the same name (for example `001-production-grade-verification`).
-- A task is checked only when it is merged and green in CI. Tasks that need accounts or live environments are marked `[OWNER]` and are never assumed done.
+The repository rules are in [`.specify/memory/constitution.md`](./.specify/memory/constitution.md). Feature specs are kept locally in `specs/`, which is not tracked. Behavior every SDK must share is defined by the vectors in [`conformance/`](./conformance/): change those first, then the SDKs.
 
 ### The README is a contract
 
@@ -90,7 +85,7 @@ test: add unit tests for AuthInfo mapping
 
 ### Branch Naming
 
-For work that belongs to a Spec Kit program, use the program folder name as the branch name (for example `001-production-grade-verification`). For everything else, use descriptive branch names with prefixes:
+Use descriptive branch names with prefixes:
 
 - `feature/` - New features
 - `fix/` - Bug fixes
@@ -108,7 +103,7 @@ For work that belongs to a Spec Kit program, use the program folder name as the 
 - Use [Deno](https://deno.com/) as the toolchain: `deno install` for deps and
   `deno run -A npm:<tool>` to run vitest / tsc / eslint (no separate package
   manager)
-- Maintain compatibility with Node.js 16+ (the published package targets Node)
+- Maintain compatibility with Node.js 20+ (the published package targets Node)
 - Export types and interfaces; the verifier should satisfy the MCP SDK's `TokenVerifier` interface
 
 ### Go SDK
@@ -189,14 +184,7 @@ We follow [Semantic Versioning](https://semver.org/) (SemVer):
 - **MINOR**: New features (backward compatible)
 - **PATCH**: Bug fixes (backward compatible)
 
-### Release Checklist
-
-- [ ] All tests pass
-- [ ] Documentation updated
-- [ ] Version numbers updated across all SDKs
-- [ ] Changelog updated
-- [ ] Release notes prepared
-- [ ] Packages published to respective registries
+Before 1.0, a minor version may break the API; the changelog must say so. See [RELEASING.md](./RELEASING.md) for the steps.
 
 ## Getting Help
 

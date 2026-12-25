@@ -1,19 +1,26 @@
 [package]
 name = "authdog-mcp"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 authors = ["Authdog <support@authdog.com>"]
 description = "Rust SDK for Authdog authentication in Model Context Protocol (MCP) servers"
 license = "MIT"
 repository = "https://github.com/authdog/mcp-sdk"
 keywords = ["authdog", "authentication", "mcp", "model-context-protocol", "sdk"]
+readme = "README.md"
 categories = ["authentication", "web-programming::http-client"]
+include = ["src/**", "README.md", "CHANGELOG.md", "LICENSE"]
+
+[package.metadata.docs.rs]
+all-features = true
 
 [dependencies]
-reqwest = { version = "0.11", features = ["json"] }
+# rustls, so building needs no system OpenSSL. Both root stores are enabled:
+# bundled roots work in minimal containers, native roots honor private CAs.
+reqwest = { version = "0.12", default-features = false, features = ["charset", "http2", "rustls-tls-webpki-roots", "rustls-tls-native-roots"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = { version = "1.0", features = ["preserve_order"] }
-tokio = { version = ">=1.0, <1.48", features = ["rt", "rt-multi-thread", "net", "time", "macros", "sync"] }
+tokio = { version = "1", features = ["sync", "time"] }
 chrono = { version = "0.4", features = ["clock"] }
 jsonwebtoken = "9"
 base64 = "0.22"
@@ -23,14 +30,15 @@ tower = { version = "0.5", optional = true, default-features = false }
 http = { version = "1", optional = true }
 
 [dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "net", "macros"] }
 axum = { version = "0.8", default-features = false, features = ["tokio", "http1"] }
 tokio-test = "0.4"
-wiremock = "0.5.0"
+wiremock = "0.6"
 serde_json = "1.0"
 # The official MCP SDK: the adapter's integration tests run a real rmcp
 # streamable-HTTP server behind AuthdogLayer (task T090). The layer itself
 # only needs tower/axum/http, so rmcp stays out of the runtime dependency tree.
-rmcp = { version = "3.5.1", default-features = false, features = ["server", "transport-streamable-http-server"] }
+rmcp = { version = "3.9.0", default-features = false, features = ["server", "transport-streamable-http-server"] }
 
 [features]
 default = []

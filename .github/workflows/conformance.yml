@@ -6,12 +6,17 @@ on:
     branches: [ main, develop ]
     paths:
       - 'conformance/**'
+      - 'node/scripts/**'
       - '.github/workflows/conformance.yml'
   pull_request:
     branches: [ main, develop ]
     paths:
       - 'conformance/**'
+      - 'node/scripts/**'
       - '.github/workflows/conformance.yml'
+
+permissions:
+  contents: read
 
 jobs:
   validate:

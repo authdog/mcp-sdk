@@ -402,6 +402,84 @@
         "requests": 1,
         "messageMustNotContainToken": true
       }
+    },
+    {
+      "id": "token-echoed-in-text-body",
+      "description": "an upstream error body that echoes the token does not leak it",
+      "token": "fake-secret-token-xyz",
+      "upstream": {
+        "status": 500,
+        "rawBody": "cannot process fake-secret-token-xyz now"
+      },
+      "expect": {
+        "outcome": "api_error",
+        "requests": 1,
+        "messageMustNotContainToken": true
+      }
+    },
+    {
+      "id": "token-echoed-in-json-body",
+      "description": "an upstream JSON error that echoes the token does not leak it",
+      "token": "fake-secret-token-xyz",
+      "upstream": {
+        "status": 502,
+        "body": {
+          "error": "bad token fake-secret-token-xyz"
+        }
+      },
+      "expect": {
+        "outcome": "api_error",
+        "requests": 1,
+        "messageMustNotContainToken": true
+      }
+    },
+    {
+      "id": "token-echoed-in-wrong-shape",
+      "description": "a decoding error does not quote the token back",
+      "token": "fake-secret-token-xyz",
+      "upstream": {
+        "status": 200,
+        "body": {
+          "user": "fake-secret-token-xyz"
+        }
+      },
+      "expect": {
+        "outcome": "api_error",
+        "requests": 1,
+        "messageMustNotContainToken": true
+      }
+    },
+    {
+      "id": "first-non-empty-email",
+      "description": "a blank first email is skipped",
+      "token": "fake-token-abc",
+      "upstream": {
+        "status": 200,
+        "body": {
+          "user": {
+            "id": "user-123",
+            "userName": "jdoe",
+            "emails": [
+              {
+                "value": "",
+                "type": null
+              },
+              {
+                "value": "jane@example.com",
+                "type": null
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "outcome": "ok",
+        "requests": 1,
+        "authInfo": {
+          "subject": "user-123",
+          "email": "jane@example.com"
+        }
+      }
     }
   ]
 }

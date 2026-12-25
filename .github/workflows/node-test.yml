@@ -6,6 +6,7 @@ on:
     branches: [ main, develop ]
     paths:
       - 'node/**'
+      - 'conformance/**'
       - '.github/workflows/node-test.yml'
       - '.moon/workspace.yml'
       - '.moon/toolchain.yml'
@@ -14,10 +15,14 @@ on:
     branches: [ main, develop ]
     paths:
       - 'node/**'
+      - 'conformance/**'
       - '.github/workflows/node-test.yml'
       - '.moon/workspace.yml'
       - '.moon/toolchain.yml'
       - '.prototools'
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -54,3 +59,38 @@ jobs:
       with:
         name: node-coverage
         path: node/coverage/
+
+  package:
+    name: Installed package (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22, 24]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: ${{ matrix.node }}
+
+    - name: Pack the SDK
+      working-directory: node
+      run: |
+        npm install --no-package-lock --no-audit --no-fund
+        npm pack --pack-destination "$RUNNER_TEMP"
+
+    - name: Install it in an empty project
+      working-directory: ${{ runner.temp }}
+      run: |
+        mkdir consumer && cd consumer
+        npm init -y > /dev/null
+        npm install ../authdog-mcp-sdk-*.tgz
+        npm audit --omit=dev
+        node --input-type=module -e '
+          import { AuthdogVerifier } from "@authdog/mcp-sdk";
+          new AuthdogVerifier({ baseUrl: "https://api.authdog.com" });
+        '

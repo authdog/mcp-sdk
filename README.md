@@ -23,44 +23,49 @@ These SDKs let you protect an MCP server with Authdog: verify the bearer access 
 
 The SDKs above tell you who is calling. [`guard/`](./guard/) (`@authdog/mcp-guard`, TypeScript) goes further and decides what that caller may do: it checks the agent against your trust store, asks for a decision on every tool call, and reports calls and refusals. [README](./guard/README.md).
 
+## Status
+
+Version 0.2.0, pre-1.0: a minor version may break the API, and each SDK's changelog says when it does. The packages are not on npm or crates.io yet; each README explains how to install from source.
+
 ## How it works
 
-An MCP client obtains an Authdog access token (e.g. via OAuth) and sends it as a bearer token on each request to your MCP server. The Authdog MCP SDK verifies that token:
+An MCP client obtains an Authdog access token through OAuth and sends it as a bearer token on each request to your MCP server. The SDK verifies the token and gives you an `AuthInfo`:
 
 ```
-client ──Bearer <access-token>──▶ MCP server ──AuthdogVerifier──▶ GET /v1/userinfo (Authdog)
-                                       ◀── AuthInfo { subject, scopes, expiresAt, user } ──
+client ──Bearer <access-token>──▶ MCP server ──AuthdogVerifier──▶ AuthInfo { subject, scopes, expiresAt, ... }
+                                                   │
+                                                   └─ signing keys fetched from your Authdog issuer, then cached
 ```
 
-The verifier wraps a single Authdog endpoint:
+- **With an `issuer` configured (recommended)**, JWT access tokens are verified locally: signature, issuer, audience and expiry. Once the keys are cached, verification makes no network request.
+- **Without one**, and for opaque tokens, the verifier calls Authdog's `GET /v1/userinfo`. That response carries no scopes. For opaque tokens you can opt in to RFC 7662 introspection instead.
 
-```
-GET /v1/userinfo
-Authorization: Bearer <access-token>
-```
-
-On success it returns an `AuthInfo` you attach to the request context; on `401` it raises an `AuthenticationError` so your transport can reject the request. See each SDK's README for how to wire the verifier into that language's MCP server.
+A rejected token and a verification that could not be completed are different errors, so an Authdog outage is never reported to the client as a bad token, and never lets a request through.
 
 ## Features
 
-- **Bearer-token verification** -- validate Authdog access tokens presented by MCP clients
-- **Local JWT verification** -- verify OAuth 2.1 access tokens locally against Authdog's JWKS, with issuer, audience (RFC 8707 resource) and scope checks
-- **MCP-native identities** -- map verified tokens to an `AuthInfo` (subject, scopes, expiry) your server can authorize against
-- **RFC 9728 protected resource metadata** -- serve `/.well-known/oauth-protected-resource` documents
-- **Structured errors** -- distinguish authentication failures from upstream API errors
-- **Type Safety** -- full type support in TypeScript, Go, and Rust
-- **Async Support** -- modern async/await APIs where applicable
+- **Local JWT verification** against Authdog's JWKS, with issuer, audience (RFC 8707) and algorithm checks
+- **Scopes** from the token, and a guard that names the ones that are missing
+- **Challenges clients understand**: `WWW-Authenticate` for 401 and 403, and RFC 9728 protected resource metadata
+- **Resilience**: cached keys survive an issuer outage, concurrent requests share one fetch, key rotation is picked up, retries are opt-in
+- **Adapters** for the official MCP SDKs in TypeScript, Go and Rust
+- **One behavior in three languages**, enforced by shared [conformance vectors](./conformance/)
 
 ## Configuration
 
-The SDK reads from environment variables or constructor options:
+Options are passed to the constructor; the SDKs read no environment variables. The ones to set in production:
 
-| Variable | Purpose |
-|----------|---------|
-| `AUTHDOG_OIDC_ISSUER` | OIDC issuer URL for local JWT verification |
-| `MCP_PROTECTED_RESOURCE` | The resource identifier (audience) for RFC 8707 |
-| `MCP_REQUIRED_SCOPES` | Comma-separated list of required scopes |
-| `MCP_JWT_ONLY` | When `true`, reject opaque tokens (JWT verification only) |
+| Option | Purpose |
+|--------|---------|
+| `issuer` | Your environment's OIDC issuer; turns on local verification |
+| `audience` | Your MCP server's resource identifier. Without it, a token issued for another resource is accepted |
+| `mode` | `jwt` rejects opaque tokens instead of sending them to userinfo |
+
+Each language README lists every option and its default.
+
+## Examples
+
+[`examples/`](./examples/) has one runnable MCP server per language. CI runs each against a real MCP client.
 
 ## Development
 
@@ -99,7 +104,7 @@ The [`conformance/`](./conformance/) directory contains language-neutral test ve
 
 ## Contributing
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md).
+See [CONTRIBUTING.md](./CONTRIBUTING.md). To report a vulnerability, see [SECURITY.md](./SECURITY.md).
 
 ## License
 
