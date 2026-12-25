@@ -34,6 +34,10 @@ export interface McpToolEvent {
   trustEntryId?: string
   decision?: string
   reason?: string
+  /** Mode the guard was in: "off", "monitor" or "enforce". */
+  enforcementMode?: string
+  /** What set that mode: "server", "console" or "default". */
+  modeSource?: string
   durationMs?: number
   errorClass?: string
   argumentsDigest?: string

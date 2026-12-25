@@ -228,3 +228,154 @@ describe("withAuthdogToolGuard", () => {
     expect(recorded[0].reason).toBe("tool_not_allowed")
   })
 })
+
+/** Answers like the PDP does, with the console's mode when one is given. */
+const stubPdp = (state: {
+  decision: boolean
+  reason?: string
+  mode?: string
+  down?: boolean
+}) => {
+  const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => {
+    if (state.down) throw new Error("down")
+    return new Response(
+      JSON.stringify({
+        decision: state.decision,
+        context: {
+          reason_admin: { reason_code: state.reason ?? "tool_not_allowed" },
+          metadata: state.mode ? { enforcement_mode: state.mode } : {},
+        },
+      }),
+      { status: 200 },
+    )
+  })
+  vi.stubGlobal("fetch", fetchMock)
+  return fetchMock
+}
+
+describe("mode set from the console", () => {
+  afterEach(() => {
+    __clearAuthzCache()
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+  })
+
+  const call = (tool: string, env: Record<string, string> = baseEnv) =>
+    authorizeToolCall({ claims, serverId: "srv1", tool }, env)
+
+  it("refuses the very first call when the console enforces", async () => {
+    stubPdp({ decision: false, mode: "enforce" })
+    expect(await call("delete")).toMatchObject({
+      ok: false,
+      mode: "enforce",
+      modeSource: "console",
+      wouldRefuse: true,
+      status: 403,
+    })
+  })
+
+  it("lets the call run while the console monitors, and says so", async () => {
+    stubPdp({ decision: false, mode: "monitor" })
+    expect(await call("delete")).toMatchObject({
+      ok: true,
+      mode: "monitor",
+      modeSource: "console",
+      wouldRefuse: true,
+    })
+  })
+
+  it("applies a switch to decisions that are already cached", async () => {
+    const state = { decision: false, mode: "monitor" }
+    const fetchMock = stubPdp(state)
+    expect((await call("delete")).ok).toBe(true)
+    state.mode = "enforce"
+    await call("other")
+    expect((await call("delete")).ok).toBe(false)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it("picks up a switch once a cached decision expires", async () => {
+    vi.useFakeTimers()
+    const state = { decision: false, mode: "monitor" }
+    stubPdp(state)
+    expect((await call("delete")).ok).toBe(true)
+    state.mode = "enforce"
+    vi.advanceTimersByTime(31_000)
+    expect((await call("delete")).ok).toBe(false)
+  })
+
+  it("a mode set on the server wins in both directions", async () => {
+    stubPdp({ decision: false, mode: "enforce" })
+    const monitored = await call("a", { ...baseEnv, MCP_AUTHZ_MODE: "monitor" })
+    expect(monitored).toMatchObject({ ok: true, modeSource: "server" })
+    __clearAuthzCache()
+    stubPdp({ decision: false, mode: "monitor" })
+    const enforced = await call("a", { ...baseEnv, MCP_AUTHZ_MODE: "enforce" })
+    expect(enforced).toMatchObject({ ok: false, modeSource: "server" })
+  })
+
+  it("keeps enforcing when Authdog goes away", async () => {
+    const state = { decision: true, mode: "enforce", down: false }
+    stubPdp(state)
+    expect((await call("read")).ok).toBe(true)
+    state.down = true
+    expect(await call("never-asked")).toMatchObject({
+      ok: false,
+      status: 503,
+      reasonCode: "decision_unavailable",
+    })
+  })
+
+  it("monitors when Authdog never answered", async () => {
+    stubPdp({ decision: true, down: true })
+    expect(await call("read")).toMatchObject({
+      ok: true,
+      mode: "monitor",
+      modeSource: "default",
+      wouldRefuse: true,
+    })
+  })
+
+  it("refuses a token without an agent, even as the first call", async () => {
+    stubPdp({ decision: false, reason: "subject_not_found", mode: "enforce" })
+    const result = await authorizeToolCall(
+      { claims: {}, serverId: "srv1", tool: "read" },
+      baseEnv,
+    )
+    expect(result).toMatchObject({ ok: false, reasonCode: "no_subject" })
+  })
+
+  it("never shares a mode or a decision between environments", async () => {
+    stubPdp({ decision: false, mode: "enforce" })
+    expect((await call("read")).ok).toBe(false)
+    stubPdp({ decision: true, reason: "tool_grant", mode: "monitor" })
+    const other = await call("read", {
+      ...baseEnv,
+      AUTHDOG_ENV_API_SECRET: "adenv_other",
+    })
+    expect(other).toMatchObject({ ok: true, mode: "monitor", decision: true })
+  })
+
+  it("records what would have been refused, with the reason", async () => {
+    stubPdp({ decision: false, mode: "monitor" })
+    const recorded: Record<string, unknown>[] = []
+    const handler = vi.fn(async () => "ran")
+    const guarded = withAuthdogToolGuard("srv1", "delete", baseEnv, handler, {
+      telemetry: {
+        record: () => {},
+        flush: async () => {},
+        recordToolCall: (_claims, event) => recorded.push({ ...event }),
+      },
+    })
+    expect(await guarded({}, claims)).toBe("ran")
+    expect(recorded).toEqual([
+      expect.objectContaining({
+        eventType: "MCP_TOOL_INVOKED",
+        decision: "deny",
+        reason: "tool_not_allowed",
+        enforcementMode: "monitor",
+        modeSource: "console",
+      }),
+    ])
+  })
+})
