@@ -11,10 +11,15 @@ import { trustSubjectFromClaims } from "./trustStore.js"
  * `POST {AUTHDOG_API_BASE_URL}/access/v1/evaluation` authed by the environment
  * API secret (`adenv_`), the same secret the trust-store resolve uses.
  *
- * Modes (`MCP_AUTHZ_MODE`):
+ * Modes:
  *   - `off`    , no check (returns allow).
- *   - `monitor` (default), evaluate + return the decision, but always allow.
+ *   - `monitor`, evaluate + return the decision, but always allow.
  *   - `enforce`, deny when the PDP denies, times out, or is unreachable.
+ *
+ * `MCP_AUTHZ_MODE` pins the mode on this server. Left unset, the server
+ * follows the environment's mode in the Authdog console, which arrives with
+ * each decision. Until the first decision arrives the mode is `monitor`; after
+ * that the last mode seen holds, also while Authdog is unreachable.
  *
  * Decisions cache for 30s per (subject, tool); a hard `TIMEOUT_MS` bounds the
  * PDP round-trip so a slow control plane never stalls a tool call.
@@ -26,6 +31,12 @@ export interface AuthdogAuthzEnv {
 }
 
 export type AuthzMode = "off" | "monitor" | "enforce"
+
+/**
+ * Where the active mode came from: `MCP_AUTHZ_MODE` on this server, the
+ * Authdog console, or neither yet.
+ */
+export type AuthzModeSource = "server" | "console" | "default"
 
 export interface ToolCallInput {
   /** Verified token claims from authenticateRequest. */
@@ -41,6 +52,12 @@ export interface ToolCallInput {
 export interface AuthzDecision {
   ok: boolean
   mode: AuthzMode
+  modeSource: AuthzModeSource
+  /**
+   * True when `enforce` refuses this call. In `monitor` the call still runs,
+   * and this is what would have happened.
+   */
+  wouldRefuse: boolean
   /** The PDP's raw decision, when one was obtained. */
   decision?: boolean
   reasonCode?: string
@@ -54,6 +71,13 @@ const CACHE_MAX_DECISIONS = 10_000
 
 type CacheRecord = { decision: boolean; reasonCode?: string; atMs: number }
 const cache = new BoundedCache<CacheRecord>(CACHE_MAX_DECISIONS)
+
+type ConsoleMode = "monitor" | "enforce"
+/** Last mode the console sent, per Authdog environment credential. */
+const consoleModes = new BoundedCache<ConsoleMode>(1_000)
+
+/** Sent when a token names no agent, so the PDP can still answer. */
+const NO_SUBJECT = "(no subject)"
 
 /**
  * Thrown by {@link withAuthdogToolGuard} when a call is denied. Carries the
@@ -74,9 +98,29 @@ export class AuthdogMcpToolError extends Error {
   }
 }
 
-const mode = (env: AuthdogAuthzEnv): AuthzMode => {
-  const raw = String(env.MCP_AUTHZ_MODE ?? "monitor").toLowerCase()
-  return raw === "off" || raw === "enforce" ? raw : "monitor"
+/** The mode pinned on this server, or null to follow the console. */
+const pinnedMode = (env: AuthdogAuthzEnv): AuthzMode | null => {
+  const raw = String(env.MCP_AUTHZ_MODE ?? "")
+    .trim()
+    .toLowerCase()
+  return raw === "off" || raw === "monitor" || raw === "enforce" ? raw : null
+}
+
+/** Two environments must never share a cached decision or a mode. */
+const credentialKey = (env: AuthdogAuthzEnv): string => {
+  const credentials = apiCredentials(env)
+  return credentials ? `${credentials.base}|${credentials.secret}` : ""
+}
+
+const activeModeFor = (
+  env: AuthdogAuthzEnv,
+): { mode: AuthzMode; modeSource: AuthzModeSource } => {
+  const pinned = pinnedMode(env)
+  if (pinned) return { mode: pinned, modeSource: "server" }
+  const fromConsole = consoleModes.get(credentialKey(env))
+  return fromConsole
+    ? { mode: fromConsole, modeSource: "console" }
+    : { mode: "monitor", modeSource: "default" }
 }
 
 async function evaluate(
@@ -110,7 +154,14 @@ async function evaluate(
     if (!response.ok) return null
     const body = (await response.json()) as {
       decision?: boolean
-      context?: { reason_admin?: { reason_code?: string } }
+      context?: {
+        reason_admin?: { reason_code?: string }
+        metadata?: { enforcement_mode?: string }
+      }
+    }
+    const sent = body?.context?.metadata?.enforcement_mode
+    if (sent === "monitor" || sent === "enforce") {
+      consoleModes.set(credentialKey(env), sent)
     }
     return {
       decision: Boolean(body?.decision),
@@ -126,23 +177,25 @@ export async function authorizeToolCall(
   input: ToolCallInput,
   env: AuthdogAuthzEnv,
 ): Promise<AuthzDecision> {
-  const activeMode = mode(env)
-  if (activeMode === "off") return { ok: true, mode: activeMode }
-
-  const subject = trustSubjectFromClaims(input.claims)
-  const resourceId = `${input.serverId}/${input.tool}`
-  if (!subject) {
-    return activeMode === "enforce"
-      ? {
-          ok: false,
-          mode: activeMode,
-          status: 403,
-          message: "No agent subject on the token",
-        }
-      : { ok: true, mode: activeMode }
+  const pinned = pinnedMode(env)
+  if (pinned === "off") {
+    return { ok: true, mode: "off", modeSource: "server", wouldRefuse: false }
   }
 
-  const cacheKey = `${subject}::${resourceId}`
+  const subject = trustSubjectFromClaims(input.claims)
+  // With the mode pinned there is nothing to ask about a token without a
+  // subject. Otherwise ask anyway: the answer carries the console's mode.
+  if (!subject && pinned) {
+    return settle(env, {
+      refuse: true,
+      reasonCode: "no_subject",
+      status: 403,
+      message: "No agent subject on the token",
+    })
+  }
+
+  const resourceId = `${input.serverId}/${input.tool}`
+  const cacheKey = [credentialKey(env), subject ?? "", resourceId].join("::")
   const cached = cache.get(cacheKey)
   const now = Date.now()
   let result: { decision: boolean; reasonCode?: string } | null =
@@ -151,7 +204,7 @@ export async function authorizeToolCall(
       : null
 
   if (!result) {
-    result = await evaluate(subject, resourceId, input, env)
+    result = await evaluate(subject ?? NO_SUBJECT, resourceId, input, env)
     // Pending and timeout must not stick: the next call has to see the
     // human's decision. A cached deny would hide an approval for 30s.
     const sticky =
@@ -163,34 +216,57 @@ export async function authorizeToolCall(
     }
   }
 
+  if (!subject) {
+    return settle(env, {
+      refuse: true,
+      reasonCode: "no_subject",
+      status: 403,
+      message: "No agent subject on the token",
+    })
+  }
+
   // PDP unreachable / timed out.
   if (!result) {
-    return activeMode === "enforce"
-      ? {
-          ok: false,
-          mode: activeMode,
-          status: 503,
-          message: "Authorization service unavailable",
-        }
-      : { ok: true, mode: activeMode }
+    return settle(env, {
+      refuse: true,
+      reasonCode: "decision_unavailable",
+      status: 503,
+      message: "Authorization service unavailable",
+    })
   }
 
   const pending = result.reasonCode === "approval_pending"
-  // Enforce fails closed on pending. Monitor still records the decision.
-  const ok = activeMode === "enforce" ? result.decision && !pending : true
-  return {
-    ok,
-    mode: activeMode,
+  return settle(env, {
+    refuse: !result.decision || pending,
     decision: result.decision,
     reasonCode: result.reasonCode,
-    ...(ok
-      ? {}
-      : {
-          status: 403,
-          message: pending
-            ? "Approval required before this tool can run"
-            : "Tool call not permitted",
-        }),
+    status: 403,
+    message: pending
+      ? "Approval required before this tool can run"
+      : "Tool call not permitted",
+  })
+}
+
+/** Apply the active mode to an outcome. Only `enforce` refuses. */
+function settle(
+  env: AuthdogAuthzEnv,
+  outcome: {
+    refuse: boolean
+    decision?: boolean
+    reasonCode?: string
+    status: number
+    message: string
+  },
+): AuthzDecision {
+  const active = activeModeFor(env)
+  const ok = !(active.mode === "enforce" && outcome.refuse)
+  return {
+    ok,
+    ...active,
+    wouldRefuse: outcome.refuse,
+    ...(outcome.decision === undefined ? {} : { decision: outcome.decision }),
+    reasonCode: outcome.reasonCode,
+    ...(ok ? {} : { status: outcome.status, message: outcome.message }),
   }
 }
 
@@ -228,7 +304,7 @@ export function withAuthdogToolGuard<Args, Result>(
     const digest = options?.argumentsDigestFrom?.(args)
     const emit = (
       eventType: "MCP_TOOL_INVOKED" | "MCP_TOOL_DENIED" | "MCP_TOOL_FAILED",
-      extra?: { reason?: string; durationMs?: number; errorClass?: string },
+      extra?: { durationMs?: number; errorClass?: string },
     ) =>
       options?.telemetry?.recordToolCall(claims, {
         eventType,
@@ -238,13 +314,16 @@ export function withAuthdogToolGuard<Args, Result>(
           typeof claims.trust_entry_id === "string"
             ? claims.trust_entry_id
             : undefined,
-        decision: decision.decision === false ? "deny" : "permit",
+        decision: decision.wouldRefuse ? "deny" : "permit",
+        reason: decision.reasonCode,
+        enforcementMode: decision.mode,
+        modeSource: decision.modeSource,
         argumentsDigest: digest,
         ...extra,
       })
 
     if (!decision.ok) {
-      emit("MCP_TOOL_DENIED", { reason: decision.reasonCode })
+      emit("MCP_TOOL_DENIED")
       throw new AuthdogMcpToolError(decision)
     }
 
@@ -263,7 +342,8 @@ export function withAuthdogToolGuard<Args, Result>(
   }
 }
 
-/** Test/hook helper: clear the in-memory decision cache. */
+/** Test/hook helper: clear the in-memory decisions and console modes. */
 export function __clearAuthzCache() {
   cache.clear()
+  consoleModes.clear()
 }

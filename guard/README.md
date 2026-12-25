@@ -41,7 +41,7 @@ Set these on your worker's environment:
 | `AUTHDOG_API_BASE_URL`   | Authdog public API base (`https://api.authdog.com`), used by trust store, authorize, and telemetry.    |
 | `AUTHDOG_ENV_API_SECRET` | An environment API secret (`adenv_…`) authenticating the SDK to those endpoints.                       |
 | `MCP_TRUST_STORE_MODE`   | `off` (default, staging) · `monitor` · `enforce` (documented happy path).                              |
-| `MCP_AUTHZ_MODE`         | `off` · `monitor` (default, staging) · `enforce` (documented happy path).                              |
+| `MCP_AUTHZ_MODE`         | unset (follow the Authdog console) · `off` · `monitor` · `enforce`.                                    |
 | `MCP_TELEMETRY`          | `true` to emit tool-call events.                                                                       |
 | `AUTHDOG_DEV_MODE`       | `true` only for local dev, allows `http://localhost` issuers. **Never set in production.**             |
 
@@ -89,6 +89,12 @@ export default {
 }
 ```
 
+### Try it
+
+`examples/refuse-a-call.mjs` runs a small server on your machine and has an
+agent call a tool it isn't allowed to use. It takes an Authdog environment and a
+few minutes: <https://www.authdog.com/docs/quickstarts/refuse-a-tool-call>.
+
 ### Handling denials
 
 `withAuthdogToolGuard` throws an `AuthdogMcpToolError` when a call is denied.
@@ -120,8 +126,20 @@ JWKS fetching, retry, and key-rotation refresh are handled by `keylab`.
 ### Modes
 
 Every enforcement layer defaults to a non-breaking posture: `off` for the trust
-store, `monitor` for authorization. Roll out by moving each to `enforce` once
-you've watched the decisions in Authdog's console.
+store, `monitor` for authorization. In `monitor` each call runs and the guard
+records the ones it would have refused.
+
+With `MCP_AUTHZ_MODE` unset, authorization follows the mode set in the Authdog
+console under Agents, Enforcement. It arrives with each decision, so a switch
+reaches a running server within about a minute. Setting the variable pins the
+mode on that server and the console no longer changes it.
+
+A server that has never reached Authdog monitors until its first answer. From
+then on it keeps the last mode it saw, also while Authdog is unreachable. Set
+`MCP_AUTHZ_MODE=enforce` when a server must refuse from its first call.
+
+Each decision reports `mode`, `modeSource` (`server`, `console` or `default`)
+and `wouldRefuse`, which is true when `enforce` refuses the call.
 
 ### Tool-manifest pinning (rug-pull detection)
 
