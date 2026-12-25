@@ -17,8 +17,12 @@ Each layer works on its own, so you can add them one at a time.
 
 ## Install
 
+The package is not on npm yet. Build it from a clone and install the archive:
+
 ```bash
-npm install @authdog/mcp-guard
+git clone https://github.com/authdog/mcp-sdk
+cd mcp-sdk/guard && npm install && npm pack
+cd /path/to/your-server && npm install /path/to/mcp-sdk/guard/authdog-mcp-guard-0.1.0.tgz
 ```
 
 It runs on Node.js 20 or later and on Cloudflare Workers. If you only need to

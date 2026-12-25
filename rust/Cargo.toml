@@ -7,7 +7,12 @@ description = "Rust SDK for Authdog authentication in Model Context Protocol (MC
 license = "MIT"
 repository = "https://github.com/authdog/mcp-sdk"
 keywords = ["authdog", "authentication", "mcp", "model-context-protocol", "sdk"]
+readme = "README.md"
 categories = ["authentication", "web-programming::http-client"]
+include = ["src/**", "README.md", "CHANGELOG.md", "LICENSE"]
+
+[package.metadata.docs.rs]
+all-features = true
 
 [dependencies]
 # rustls, so building needs no system OpenSSL. Both root stores are enabled:
@@ -28,12 +33,12 @@ http = { version = "1", optional = true }
 tokio = { version = "1", features = ["rt-multi-thread", "net", "macros"] }
 axum = { version = "0.8", default-features = false, features = ["tokio", "http1"] }
 tokio-test = "0.4"
-wiremock = "0.5.0"
+wiremock = "0.6"
 serde_json = "1.0"
 # The official MCP SDK: the adapter's integration tests run a real rmcp
 # streamable-HTTP server behind AuthdogLayer (task T090). The layer itself
 # only needs tower/axum/http, so rmcp stays out of the runtime dependency tree.
-rmcp = { version = "3.5.1", default-features = false, features = ["server", "transport-streamable-http-server"] }
+rmcp = { version = "3.9.0", default-features = false, features = ["server", "transport-streamable-http-server"] }
 
 [features]
 default = []

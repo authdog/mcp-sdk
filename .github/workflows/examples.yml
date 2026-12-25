@@ -1,0 +1,68 @@
+name: Examples
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, develop ]
+    paths: &paths
+      - 'examples/**'
+      - 'node/**'
+      - 'go/**'
+      - 'rust/**'
+      - '.github/workflows/examples.yml'
+  pull_request:
+    branches: [ main, develop ]
+    paths: *paths
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    # Each example serves a real MCP client: login metadata, 401, 403, tool call.
+    name: Run ${{ matrix.language }} example
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: node
+            build: 'true'
+            run: node examples/node/server.mjs
+          - language: go
+            build: cd examples/go && go build -o server .
+            run: examples/go/server
+          - language: rust
+            build: cd examples/rust && cargo build
+            run: examples/rust/target/debug/authdog-mcp-example
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: 24
+
+    - name: Install the Node example (the smoke test uses its MCP client)
+      run: |
+        cd node && npm install --no-package-lock --no-audit --no-fund && npm run build
+        cd ../examples/node && npm install --no-audit --no-fund
+
+    - name: Setup Go
+      if: matrix.language == 'go'
+      uses: actions/setup-go@v7
+      with:
+        go-version-file: examples/go/go.mod
+        cache-dependency-path: examples/go/go.sum
+
+    - name: Setup Rust
+      if: matrix.language == 'rust'
+      run: rustup toolchain install --profile minimal "$(sed -n 's/^rust = "\(.*\)"/\1/p' .prototools)" && rustup default "$(sed -n 's/^rust = "\(.*\)"/\1/p' .prototools)"
+
+    - name: Build
+      run: ${{ matrix.build }}
+
+    - name: Smoke test
+      run: node examples/smoke.mjs ${{ matrix.run }}

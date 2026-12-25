@@ -45,7 +45,7 @@ Vectors use obviously fake tokens only. Never add a real credential.
 
 ## Parity matrix
 
-| SDK | baseline (18) | jwt tier (50) | pure tier (20) |
+| SDK | baseline (22) | jwt tier (56) | pure tier (20) |
 | --- | --- | --- | --- |
 | Node.js | pass | pass | pass |
 | Go | pass | pass | pass |

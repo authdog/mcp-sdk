@@ -1,0 +1,12 @@
+[package]
+name = "authdog-mcp-example"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+authdog-mcp = { path = "../../rust", features = ["mcp-adapter"] }
+axum = { version = "0.8", features = ["json"] }
+http = "1"
+rmcp = { version = "3.9", features = ["server", "macros", "transport-streamable-http-server"] }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread"] }

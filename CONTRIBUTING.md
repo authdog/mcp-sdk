@@ -48,9 +48,9 @@ proto use
 
 Every SDK implements the same small surface so behavior stays consistent across languages:
 
-- **`AuthdogVerifier`** -- constructed with a config (`baseUrl`, optional `timeout`); exposes `verifyToken(accessToken)` which calls `GET /v1/userinfo` with the bearer token and returns an `AuthInfo`.
+- **`AuthdogVerifier`** -- constructed with a config; exposes `verifyToken(accessToken)`, which verifies the token locally (JWT), by introspection, or through `GET /v1/userinfo`, and returns an `AuthInfo`.
 - **`AuthInfo`** -- the verified identity: `token`, `subject` (user id), `username`, `email`, `scopes`, `expiresAt`, and the raw `user` payload.
-- **Errors** -- `AuthdogError` (base), `AuthenticationError` (401 / invalid token), `APIError` (upstream/transport failures).
+- **Errors** -- `AuthdogError` (base), `AuthenticationError` (401 / invalid token), `InsufficientScopeError` (403), `APIError` (upstream/transport failures).
 
 A verified `AuthInfo` is what your MCP server attaches to the request context and authorizes tool/resource calls against. Keep the public API identical across languages; only idioms (naming case, async style) should differ.
 
@@ -103,7 +103,7 @@ Use descriptive branch names with prefixes:
 - Use [Deno](https://deno.com/) as the toolchain: `deno install` for deps and
   `deno run -A npm:<tool>` to run vitest / tsc / eslint (no separate package
   manager)
-- Maintain compatibility with Node.js 16+ (the published package targets Node)
+- Maintain compatibility with Node.js 20+ (the published package targets Node)
 - Export types and interfaces; the verifier should satisfy the MCP SDK's `TokenVerifier` interface
 
 ### Go SDK
@@ -184,14 +184,7 @@ We follow [Semantic Versioning](https://semver.org/) (SemVer):
 - **MINOR**: New features (backward compatible)
 - **PATCH**: Bug fixes (backward compatible)
 
-### Release Checklist
-
-- [ ] All tests pass
-- [ ] Documentation updated
-- [ ] Version numbers updated across all SDKs
-- [ ] Changelog updated
-- [ ] Release notes prepared
-- [ ] Packages published to respective registries
+Before 1.0, a minor version may break the API; the changelog must say so. See [RELEASING.md](./RELEASING.md) for the steps.
 
 ## Getting Help
 

@@ -67,7 +67,7 @@ export interface AuthdogVerifierConfig {
   timeout?: number;
   /**
    * How tokens are verified.
-   * - `"userinfo"`: always call `GET /v1/userinfo` (the 0.1.0 behavior).
+   * - `"userinfo"`: always call `GET /v1/userinfo`.
    * - `"jwt"`: verify locally against the issuer's JWKS; opaque tokens are rejected.
    * - `"auto"` (default): JWT-shaped tokens are verified locally when an
    *   `issuer` is configured, everything else goes through userinfo. Without an

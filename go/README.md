@@ -10,6 +10,10 @@ It verifies the bearer access token presented by an MCP client, resolves the aut
 go get github.com/authdog/mcp-sdk/go
 ```
 
+No version is tagged yet, so this resolves to the latest commit on `main`. The
+`mcpadapter` module requires the first tagged release; until then, use it from a
+clone with `replace` directives, as [`examples/go`](../examples/go/go.mod) does.
+
 ## Usage
 
 ### Verifying a token
@@ -136,17 +140,17 @@ for tokens with no expiry. Error messages never contain the token.
 Creates a new verifier.
 
 **Config Options:**
-- `BaseURL` (string): Base URL of the Authdog API (e.g. `https://api.authdog.com`).
+- `BaseURL` (string): Base URL of the Authdog API (e.g. `https://api.authdog.com`). Required.
 - `Timeout` (time.Duration): Per-request timeout. Defaults to 10 seconds when zero.
 
 ### `(*Verifier) VerifyToken(ctx context.Context, accessToken string) (*AuthInfo, error)`
 
-Verifies a bearer access token by calling `GET {BaseURL}/v1/userinfo` with an
-`Authorization: Bearer <accessToken>` header. On success it returns the resolved
-`*AuthInfo`.
+Verifies a bearer access token: locally when `Issuer` is set and the token is a
+JWT, otherwise by introspection (if configured) or `GET {BaseURL}/v1/userinfo`.
+On success it returns the resolved `*AuthInfo`.
 
-- HTTP 401 → returns `*AuthenticationError`.
-- Any other non-2xx response or transport-level failure → returns `*APIError`.
+- The token is rejected → returns `*AuthenticationError`.
+- Verification could not be completed → returns `*APIError`.
 
 ### `AuthInfo`
 
@@ -224,8 +228,8 @@ doc, err := authdogmcp.BuildProtectedResourceMetadata(
 
 The SDK provides structured error handling:
 
-- `AuthenticationError`: token rejected (HTTP 401 responses).
-- `APIError`: other non-2xx responses or transport-level failures.
+- `AuthenticationError`: the token was rejected.
+- `APIError`: verification could not be completed.
 - `InsufficientScopeError`: returned by `RequireScopes`; carries `MissingScopes` and `RequiredScopes` (maps to HTTP 403).
 - `AuthdogError`: base error type for the SDK.
 

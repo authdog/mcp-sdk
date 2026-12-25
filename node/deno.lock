@@ -8,10 +8,10 @@
     "npm:@typescript-eslint/parser@6": "6.21.0_eslint@8.57.1_typescript@5.9.3",
     "npm:@vitest/coverage-v8@^3.2.4": "3.2.6_vitest@3.2.6__@types+node@20.19.43__@vitest+ui@3.2.6_@types+node@20.19.43_@vitest+ui@3.2.6__vitest@3.2.6__@types+node@20.19.43",
     "npm:@vitest/ui@^3.2.4": "3.2.6_vitest@3.2.6_@types+node@20.19.43",
-    "npm:axios@^1.6.0": "1.18.1",
+    "npm:axios@^1.23.0": "1.23.0",
     "npm:eslint@8": "8.57.1",
     "npm:express@4.21.2": "4.21.2",
-    "npm:jose@5.9.6": "5.9.6",
+    "npm:jose@^5.9.6": "5.10.0",
     "npm:prettier@3": "3.9.4",
     "npm:typescript@5": "5.9.3",
     "npm:vitest@^3.2.4": "3.2.6_@types+node@20.19.43_@vitest+ui@3.2.6"
@@ -778,13 +778,12 @@
     "asynckit@0.4.0": {
       "integrity": "sha512-Oei9OH4tRh0YqU3GxhX79dM/mwVgvbZJaSNaRk+bshkj0S5cfHcgYakreBjrHwatXKbz+IoIdYLxrKim2MjW0Q=="
     },
-    "axios@1.18.1": {
-      "integrity": "sha512-3nTvFlvpn9Zu/RkHUqtc7/+al4UpRW5az71ap5zccp6e8RAYEzhMTecX8Dz1wWDYrPpUoB1HAQEGEAEvUr7S9g==",
+    "axios@1.23.0": {
+      "integrity": "sha512-S/cGPf+AbgUwF3JU0/oGMEcYCKIcO7srHhHN+Y72g1cP/3pk/S0a7jF8plEXjc+d4QxmTshmK3m7tvSYnEYuCQ==",
       "dependencies": [
         "follow-redirects",
         "form-data",
-        "https-proxy-agent",
-        "proxy-from-env"
+        "https-proxy-agent"
       ]
     },
     "balanced-match@1.0.2": {
@@ -1349,8 +1348,8 @@
     "flatted@3.4.2": {
       "integrity": "sha512-PjDse7RzhcPkIJwy5t7KPWQSZ9cAbzQXcafsetQoD7sOJRQlGikNbx7yZp2OotDnJyrDcbyRq3Ttb18iYOqkxA=="
     },
-    "follow-redirects@1.16.0": {
-      "integrity": "sha512-y5rN/uOsadFT/JfYwhxRS5R7Qce+g3zG97+JrtFZlC9klX/W5hD7iiLzScI4nZqUS7DNUdhPgw4xI8W2LuXlUw=="
+    "follow-redirects@1.16.3": {
+      "integrity": "sha512-toOSoqN6d51Wjf1aOFJYcoVv1aND9rj/CwjLU0Vz40oDuSpWDayCeKe4JpL5NL0WdFvoOOCI3BRo69HahjbR1A=="
     },
     "foreground-child@3.3.1": {
       "integrity": "sha512-gIXjKqtFuWEgzFRJA9WCQeSJLZDjgJUOMCMzxtvFq/37KojM1BFGufqsCy0r4qSQmYLsZYMeyRqzIWOMup03sw==",
@@ -1359,8 +1358,8 @@
         "signal-exit"
       ]
     },
-    "form-data@4.0.6": {
-      "integrity": "sha512-vKatAh4SlVfgbv+YtmhiRjhEMJsYpsG1Y2rMQtR+SVSbytsSD1YGzDIcrAJmdFec88u/+VoGmxnl+80gL1tRCQ==",
+    "form-data@4.0.7": {
+      "integrity": "sha512-ih1mhUKO67ZUiadFzRnVmvt++G5h/Cvz2+NBUrxB9ll8z89J3sTnvxRWFXPNttCUE0+XYUnWm8zrBx2xJ89J5g==",
       "dependencies": [
         "asynckit",
         "combined-stream",
@@ -1623,8 +1622,8 @@
         "@pkgjs/parseargs"
       ]
     },
-    "jose@5.9.6": {
-      "integrity": "sha512-AMlnetc9+CV9asI19zHmrgS/WYsWUwCn2R7RzlbJWD7F9eWYUTGyBmU9o6PxngtLGOiDGPRu+Uc4fhKzbpteZQ=="
+    "jose@5.10.0": {
+      "integrity": "sha512-s+3Al/p9g32Iq+oqXxkW//7jk2Vig6FF1CFqzVXoTUXt2qz89YWbL+OwS17NFYEvxC35n0FKeGO2LGYSxeM2Gg=="
     },
     "jose@6.2.3": {
       "integrity": "sha512-YYVDInQKFJfR/xa3ojUTl8c2KoTwiL1R5Wg9YCydwH0x0B9grbzlg5HC7mMjCtUJjbQ/YnGEZIhI5tCgfTb4Hw=="
@@ -1924,9 +1923,6 @@
         "forwarded",
         "ipaddr.js"
       ]
-    },
-    "proxy-from-env@2.1.0": {
-      "integrity": "sha512-cJ+oHTW1VAEa8cJslgmUZrc+sjRKgAKl3Zyse6+PV38hZe/V6Z14TbCuXcan9F9ghlz4QrFr2c92TNF82UkYHA=="
     },
     "punycode@2.3.1": {
       "integrity": "sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg=="
@@ -2443,10 +2439,10 @@
         "npm:@typescript-eslint/parser@6",
         "npm:@vitest/coverage-v8@^3.2.4",
         "npm:@vitest/ui@^3.2.4",
-        "npm:axios@^1.6.0",
+        "npm:axios@^1.23.0",
         "npm:eslint@8",
         "npm:express@4.21.2",
-        "npm:jose@5.9.6",
+        "npm:jose@^5.9.6",
         "npm:prettier@3",
         "npm:typescript@5",
         "npm:vitest@^3.2.4"

@@ -6,6 +6,7 @@ on:
     branches: [ main, develop ]
     paths:
       - 'rust/**'
+      - 'conformance/**'
       - '.github/workflows/rust-test.yml'
       - '.moon/workspace.yml'
       - '.moon/toolchain.yml'
@@ -14,10 +15,14 @@ on:
     branches: [ main, develop ]
     paths:
       - 'rust/**'
+      - 'conformance/**'
       - '.github/workflows/rust-test.yml'
       - '.moon/workspace.yml'
       - '.moon/toolchain.yml'
       - '.prototools'
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -36,6 +41,9 @@ jobs:
     - name: Setup Moon + Proto
       uses: ./.github/actions/setup-moon
 
+    - name: Check formatting
+      run: moon run rust:fmt
+
     - name: Run clippy
       run: moon run rust:lint
 
@@ -44,3 +52,13 @@ jobs:
 
     - name: Build
       run: moon run rust:build
+
+    - name: Verify the crate package
+      working-directory: rust
+      run: cargo package
+
+    - name: Audit runtime dependencies
+      working-directory: rust
+      run: |
+        cargo install cargo-audit --locked
+        cargo audit
