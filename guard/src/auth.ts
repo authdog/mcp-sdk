@@ -78,8 +78,7 @@ export type AuthdogMcpContext = {
 }
 
 export type AuthdogMcpAuthResult =
-  | AuthdogMcpAuthSuccess
-  | { ok: false; status: number; message: string }
+  AuthdogMcpAuthSuccess | { ok: false; status: number; message: string }
 
 export type AuthdogMcpAuthSuccess = {
   ok: true

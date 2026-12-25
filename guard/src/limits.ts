@@ -8,8 +8,7 @@
  */
 
 export type AgentSlotDecision =
-  | { ok: true }
-  | { ok: false; reason: "rate_limit" | "budget" }
+  { ok: true } | { ok: false; reason: "rate_limit" | "budget" }
 
 const WINDOW_MS = 60_000
 const SWEEP_EVERY_MS = 5 * 60_000

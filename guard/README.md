@@ -6,10 +6,10 @@ tool call:
 
 1. **Authenticate**, verify the caller's access token against your Authdog
    environment's JWKS (RFC 9728 protected-resource metadata included).
-2. **Trust store**, check the calling identity is a *verified* non-human
+2. **Trust store**, check the calling identity is a _verified_ non-human
    identity (agent / MCP server / workload) and within its allowed scopes.
 3. **Authorize**, ask Authdog's AuthZEN PDP whether this identity may invoke
-   *this specific tool*.
+   _this specific tool_.
 4. **Telemetry**, emit tool-call events (invoked / denied / failed) to
    Authdog for audit, SIEM, and threat detection.
 
@@ -29,17 +29,17 @@ the token and stops there.
 
 Set these on your worker's environment:
 
-| Variable | Purpose |
-| --- | --- |
-| `AUTHDOG_OIDC_ISSUER` | Your environment's OIDC issuer (`https://identity.authdog.com/oidc/<envId>`). JWKS is derived from it. |
-| `AUTHDOG_OIDC_AUDIENCE` | The audience your tokens are minted for (your MCP server URL). |
-| `MCP_REQUIRED_SCOPES` | Space-separated scopes required on every call (e.g. `mcp:invoke`). |
-| `AUTHDOG_API_BASE_URL` | Authdog public API base (`https://api.authdog.com`), used by trust store, authorize, and telemetry. |
-| `AUTHDOG_ENV_API_SECRET` | An environment API secret (`adenv_…`) authenticating the SDK to those endpoints. |
-| `MCP_TRUST_STORE_MODE` | `off` (default, staging) · `monitor` · `enforce` (documented happy path). |
-| `MCP_AUTHZ_MODE` | `off` · `monitor` (default, staging) · `enforce` (documented happy path). |
-| `MCP_TELEMETRY` | `true` to emit tool-call events. |
-| `AUTHDOG_DEV_MODE` | `true` only for local dev, allows `http://localhost` issuers. **Never set in production.** |
+| Variable                 | Purpose                                                                                                |
+| ------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `AUTHDOG_OIDC_ISSUER`    | Your environment's OIDC issuer (`https://identity.authdog.com/oidc/<envId>`). JWKS is derived from it. |
+| `AUTHDOG_OIDC_AUDIENCE`  | The audience your tokens are minted for (your MCP server URL).                                         |
+| `MCP_REQUIRED_SCOPES`    | Space-separated scopes required on every call (e.g. `mcp:invoke`).                                     |
+| `AUTHDOG_API_BASE_URL`   | Authdog public API base (`https://api.authdog.com`), used by trust store, authorize, and telemetry.    |
+| `AUTHDOG_ENV_API_SECRET` | An environment API secret (`adenv_…`) authenticating the SDK to those endpoints.                       |
+| `MCP_TRUST_STORE_MODE`   | `off` (default, staging) · `monitor` · `enforce` (documented happy path).                              |
+| `MCP_AUTHZ_MODE`         | `off` · `monitor` (default, staging) · `enforce` (documented happy path).                              |
+| `MCP_TELEMETRY`          | `true` to emit tool-call events.                                                                       |
+| `AUTHDOG_DEV_MODE`       | `true` only for local dev, allows `http://localhost` issuers. **Never set in production.**             |
 
 ## Usage
 
