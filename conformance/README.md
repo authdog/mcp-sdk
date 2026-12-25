@@ -25,8 +25,7 @@ a claim.
 5. For error outcomes, the message must not contain the token unless
    `messageMustNotContainToken` is `false`.
 
-Outcomes map to each language's error taxonomy (see
-`specs/001-production-grade-verification/contracts/auth-info.md`):
+Outcomes map to each language's error taxonomy:
 `authentication_error` is the rejected-token error, `api_error` is every other
 failure.
 
